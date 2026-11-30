@@ -92,6 +92,20 @@ public class MachineBuilding : Building
 
     public void UpdateProgress(float deltaTime)
     {
+        bool canProcess = true;
+        foreach (var item in Input)
+        {
+            if (!item.QuantityAvailable.HasValue || item.QuantityAvailable < item.QuantityRequired)
+            {
+                canProcess = false;
+                break;
+            }
+        }
+        if (!canProcess)
+        {
+            _timeCompleted = 0;
+            return;
+        }
         _timeCompleted += deltaTime;
 
         if (_timeCompleted >= Recipe.Time)

@@ -2,13 +2,13 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 649,
-    "Y": 143
+    "X": 677,
+    "Y": 243
   },
-  "PlayerDirection": 3,
+  "PlayerDirection": 2,
   "PlayerInventory": {
-    "ironOre": 0,
-    "ironIngot": 4,
+    "ironOre": 7,
+    "ironIngot": 5,
     "ironRod": 6
   },
   "Buildings": {
@@ -23,57 +23,57 @@
     "b79cd212-d177-476d-95b7-5e6fe25c8b6a": {
       "$type": "machine",
       "Recipe": {
-        "Id": "reinforcedIronPlate_assembler",
-        "Name": "Reinforced Iron Plate",
+        "Id": "smartPlating_assembler",
+        "Name": "Smart Plating",
         "MachineId": "assembler",
         "Input": [
           {
-            "Id": "ironPlate",
-            "QuantityRequired": 6
+            "Id": "reinforcedIronPlate",
+            "QuantityRequired": 2
           },
           {
-            "Id": "screws",
-            "QuantityRequired": 12
+            "Id": "rotor",
+            "QuantityRequired": 2
           }
         ],
         "Output": [
           {
-            "Id": "reinforcedIronPlate",
-            "QuantityRequired": 1
+            "Id": "smartPlate",
+            "QuantityRequired": 2
           }
         ],
         "Hits": null,
-        "Time": 12
+        "Time": 30
       },
       "Input": [
-        {
-          "Id": "ironPlate",
-          "Name": "Iron Plate",
-          "Plural": "Iron Plates",
-          "IconIndex": 2,
-          "QuantityRequired": 6,
-          "QuantityAvailable": null
-        },
-        {
-          "Id": "screws",
-          "Name": "Screws",
-          "Plural": "Screws",
-          "IconIndex": 4,
-          "QuantityRequired": 12,
-          "QuantityAvailable": null
-        }
-      ],
-      "Output": [
         {
           "Id": "reinforcedIronPlate",
           "Name": "Reinforced Iron Plate",
           "Plural": "Reinforced Iron Plates",
           "IconIndex": 5,
-          "QuantityRequired": 1,
-          "QuantityAvailable": 3
+          "QuantityRequired": 2,
+          "QuantityAvailable": null
+        },
+        {
+          "Id": "rotor",
+          "Name": "Rotor",
+          "Plural": "Rotors",
+          "IconIndex": 6,
+          "QuantityRequired": 2,
+          "QuantityAvailable": null
         }
       ],
-      "Progress": 0.24305344,
+      "Output": [
+        {
+          "Id": "smartPlate",
+          "Name": "Smart Plate",
+          "Plural": "Smart Plates",
+          "IconIndex": 7,
+          "QuantityRequired": 2,
+          "QuantityAvailable": null
+        }
+      ],
+      "Progress": 0,
       "Id": "7868973e-f800-4451-9a45-f623130e680e",
       "Location": {
         "X": 0,
