@@ -14,10 +14,9 @@ public abstract class MachineScreen : Screen
     #region Private Fields
 
     private Game _game;
-    private SpriteBatch _spriteBatch;
-    private Texture2D _pixel;
     private Rectangle _backgroundBounds;
     private Rectangle _recipeSelectorBounds;
+    private Rectangle _inventoryDisplayBounds;
 
     #endregion
 
@@ -28,36 +27,6 @@ public abstract class MachineScreen : Screen
         _game = game;
 
         InitializeBounds();
-    }
-
-    #endregion
-
-    #region Protected Methods
-
-    protected void setComponents()
-    {
-        // Initialize Recipe Selector
-        RecipeSelector recipeSelector = new(
-            _game,
-            _recipeSelectorBounds,
-            recipes: GetRecipes(),
-            setSelectedRecipe: GetSetSelectedRecipe()
-        );
-
-        // Initialize Craft Display
-        CraftDisplay craftDisplay = new(_game, getCraftingInfo: GetGetCraftingInfo());
-
-        // Initialize Bottom Display
-        DrawableGameComponent bottomDisplay = GetBottomDisplay();
-        
-        // Initialize Inventory Display
-
-
-        // Add components to the screen
-        Components.Add(recipeSelector);
-        Components.Add(craftDisplay);
-        if (bottomDisplay != null) Components.Add(bottomDisplay);
-        /** Add Inventory Display */
     }
 
     #endregion
@@ -85,31 +54,12 @@ public abstract class MachineScreen : Screen
 
     public override void LoadContent()
     {
-        // Initialize the sprite batch and pixel texture for drawing
-        _spriteBatch = new SpriteBatch(_game.GraphicsDevice);
-
-        // Create a 1x1 white pixel texture for drawing rectangles
-        _pixel = new Texture2D(_game.GraphicsDevice, 1, 1);
-        _pixel.SetData([Color.White]);
-
         // Set Components
         setComponents();
 
         base.LoadContent();
     }
     
-    public override void Draw(GameTime gameTime)
-    {
-        _spriteBatch.Begin();
-
-        // Draw Background
-        _spriteBatch.Draw(_pixel, _backgroundBounds, Color.Black * 0.4f);
-
-        _spriteBatch.End();
-
-        base.Draw(gameTime);
-    }
-
     #endregion
 
     #region Private Methods
@@ -129,6 +79,40 @@ public abstract class MachineScreen : Screen
         size.X = 300;
         size.Y -= 16;
         _recipeSelectorBounds = new Rectangle(location, size);
+        
+        location.X = _backgroundBounds.Right - size.X - 8;
+        _inventoryDisplayBounds = new Rectangle(location, size);
+    }
+
+    protected void setComponents()
+    {
+        // Initialize Recipe Selector
+        RecipeSelector recipeSelector = new(
+            _game,
+            _recipeSelectorBounds,
+            recipes: GetRecipes(),
+            setSelectedRecipe: GetSetSelectedRecipe()
+        );
+
+        // Initalize Background
+        Background background = new(_game, _backgroundBounds, Color.Black * 0.4f);
+
+        // Initialize Craft Display
+        CraftDisplay craftDisplay = new(_game, getCraftingInfo: GetGetCraftingInfo());
+
+        // Initialize Bottom Display
+        DrawableGameComponent bottomDisplay = GetBottomDisplay();
+        
+        // Initialize Inventory Display
+        CraftInventoryDisplay inventoryDisplay = new CraftInventoryDisplay(_game, _inventoryDisplayBounds);
+
+        // Add components to the screen
+        Components.Add(background);
+        Components.Add(recipeSelector);
+        Components.Add(craftDisplay);
+        if (bottomDisplay != null) Components.Add(bottomDisplay);
+        /** Add Inventory Display */
+        Components.Add(inventoryDisplay);
     }
 
     #endregion
