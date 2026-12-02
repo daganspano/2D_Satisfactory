@@ -53,6 +53,7 @@ public class CraftDisplay : DrawableGameComponent
 
     // label fields
     private SpriteFont _labelFont;
+    private string _labelText;
     private Vector2 _labelPosition;
 
     #endregion
@@ -66,6 +67,7 @@ public class CraftDisplay : DrawableGameComponent
     public CraftDisplay(Game game, GetCraftingInfoDelegate getCraftingInfo) : base(game)
     {
         _getCraftingInfo = getCraftingInfo;
+        _labelText = "Iron Ingots";
         SetBounds();
     }
 
@@ -92,25 +94,32 @@ public class CraftDisplay : DrawableGameComponent
         
         // Initialize the label.
         _labelFont = Game.Content.Load<SpriteFont>("Orbitron-Regular");
-        Vector2 _labelSize = _labelFont.MeasureString("Iron Ingots");
+        Vector2 _labelSize = _labelFont.MeasureString(_labelText);
         _labelPosition = new Vector2(_backgroundBounds.Center.X - _labelSize.X / 2, _backgroundBounds.Top + 10);
     }
 
     public override void Update(GameTime gameTime)
     {
         // Get the updated crafting information from the delegate
-        var (inputItems, outputItems, progress) = _getCraftingInfo();
+        var (pluralRecipeName, inputItems, outputItems, progress) = _getCraftingInfo();
 
-        // Check if the layout of input or output items has changed
-        bool layoutChanged = inputItems.Count != _inputItems.Count || outputItems.Count != _outputItems.Count;
+        // Update the label text and position based on the plural recipe name
+        pluralRecipeName ??= string.Empty;
+        if (_labelText != pluralRecipeName)
+        {
+            _labelText = pluralRecipeName;
+            Vector2 labelSize = _labelFont.MeasureString(_labelText);
+            _labelPosition = new Vector2(_backgroundBounds.Center.X - labelSize.X / 2, _backgroundBounds.Top + 10);
+        }
 
         // Update the display information with the new crafting data
         _inputItems = inputItems;
         _outputItems = outputItems;
         _progress = progress;
 
-        // If the layout has changed, recalculate the item bounds
-        if (layoutChanged) SetItemBounds();
+        // Recalculate the item bounds if the number of items has changed
+        if (_inputItems.Count != _ingredientsBounds.Count || _outputItems.Count != _resultsBounds.Count)
+            SetItemBounds();
     }
 
     /// <summary>
@@ -125,7 +134,7 @@ public class CraftDisplay : DrawableGameComponent
         _spriteBatch.Draw(_pixel, _backgroundBounds, Color.Black * 0.8f);
 
         // Draw Recipe Name
-        _spriteBatch.DrawString(_labelFont, "Iron Ingots", _labelPosition, Color.White);
+        _spriteBatch.DrawString(_labelFont, _labelText, _labelPosition, Color.White);
         
         DrawIngredients();
 

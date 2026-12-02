@@ -7,7 +7,8 @@ using System.Collections.Generic;
 namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 
 public delegate void SetSelectedRecipeDelegate(int recipeIndex);
-public delegate (List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfoDelegate();
+public delegate int GetSelectedRecipeIndexDelegate();
+public delegate (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfoDelegate();
 
 public abstract class MachineScreen : Screen
 {
@@ -36,6 +37,8 @@ public abstract class MachineScreen : Screen
     protected abstract List<Recipe> GetRecipes();
 
     protected abstract SetSelectedRecipeDelegate GetSetSelectedRecipe();
+
+    protected abstract GetSelectedRecipeIndexDelegate GetGetSelectedRecipeIndex();
 
     protected abstract GetCraftingInfoDelegate GetGetCraftingInfo();
 
@@ -91,7 +94,8 @@ public abstract class MachineScreen : Screen
             _game,
             _recipeSelectorBounds,
             recipes: GetRecipes(),
-            setSelectedRecipe: GetSetSelectedRecipe()
+            setSelectedRecipe: GetSetSelectedRecipe(),
+            getSelectedRecipeIndex: GetGetSelectedRecipeIndex()
         );
 
         // Initalize Background
@@ -104,7 +108,7 @@ public abstract class MachineScreen : Screen
         DrawableGameComponent bottomDisplay = GetBottomDisplay();
         
         // Initialize Inventory Display
-        CraftInventoryDisplay inventoryDisplay = new CraftInventoryDisplay(_game, _inventoryDisplayBounds);
+        CraftInventoryDisplay inventoryDisplay = new CraftInventoryDisplay(_game, _inventoryDisplayBounds, padding: 8, getCraftingInfo: GetGetCraftingInfo());
 
         // Add components to the screen
         Components.Add(background);

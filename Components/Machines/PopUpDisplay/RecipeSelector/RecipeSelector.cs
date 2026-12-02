@@ -20,6 +20,7 @@ public class RecipeSelector : DrawableGameComponent
     private int _hoveredRecipeIndex;
     private List<RecipeItem> _recipeItems;
     private SetSelectedRecipeDelegate _setSelectedRecipe;
+    private GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
 
     #endregion
 
@@ -32,11 +33,13 @@ public class RecipeSelector : DrawableGameComponent
     /// <param name="backgroundBounds">The bounds of the background rectangle.</param>
     /// <param name="recipes">The list of recipes to display.</param>
     /// <param name="setSelectedRecipe">The delegate to set the selected recipe.</param>
+    /// <param name="getSelectedRecipeIndex">The delegate to get the currently selected recipe index.</param>
     public RecipeSelector(
         Game game, 
         Rectangle backgroundBounds, 
         List<Recipe> recipes, 
-        SetSelectedRecipeDelegate setSelectedRecipe
+        SetSelectedRecipeDelegate setSelectedRecipe,
+        GetSelectedRecipeIndexDelegate getSelectedRecipeIndex
     ) : base(game)
     {
         _backgroundBounds = backgroundBounds;
@@ -45,6 +48,7 @@ public class RecipeSelector : DrawableGameComponent
 
         InitializeRecipeItems(recipes);
         _setSelectedRecipe = setSelectedRecipe;
+        _getSelectedRecipeIndex = getSelectedRecipeIndex;
     }
 
     #endregion
@@ -73,6 +77,9 @@ public class RecipeSelector : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Update(GameTime gameTime)
     {
+        // Sync with the source of truth so the highlight matches the machine's current recipe.
+        _selectedRecipeIndex = _getSelectedRecipeIndex();
+
         MouseState mouseState = Mouse.GetState();
         _hoveredRecipeIndex = -1;
         for (int i = 0; i < _recipeItems.Count; i++)

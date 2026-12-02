@@ -20,6 +20,8 @@ public class CraftHandler : GameComponent
     private int _hitsCompleted;
     private double _hitTimer;
     private static double _hitSpeed = 0.25;
+    private double _completeHoldTimer;
+    private static double _completeHoldDuration = 0.1;
 
     #endregion
 
@@ -68,6 +70,7 @@ public class CraftHandler : GameComponent
         }
         
         _hitsCompleted = 0;
+        _completeHoldTimer = 0;
     }
 
     public void SetSelectedRecipe(int recipeIndex)
@@ -78,14 +81,15 @@ public class CraftHandler : GameComponent
         SetRecipeItems();
         _isCrafting = false;
         _hitsCompleted = 0;
+        _completeHoldTimer = 0;
     }
 
-    public (List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfo()
+    public int GetSelectedRecipeIndex() => _recipes.IndexOf(_selectedRecipe);
+
+    public (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfo()
     {
-        int hits = _hitsCompleted;
-        if (_isCrafting) hits++;
-        float progress = hits / (_selectedRecipe.Hits ?? 1f);
-        return (_inputItems, _outputItems, progress);
+        float progress = _completeHoldTimer > 0 ? 1f : _hitsCompleted / (_selectedRecipe.Hits ?? 1f);
+        return (_selectedRecipe.Plural, _inputItems, _outputItems, progress);
     }
 
     #endregion
@@ -99,6 +103,8 @@ public class CraftHandler : GameComponent
     /// <exception cref="InvalidOperationException">Thrown if the required items for crafting are not available.</exception>
     public override void Update(GameTime gameTime)
     {
+        if (_completeHoldTimer > 0) _completeHoldTimer -= gameTime.ElapsedGameTime.TotalSeconds;
+
         if (_isCrafting)
         {
             try
@@ -121,6 +127,7 @@ public class CraftHandler : GameComponent
                 if (_hitsCompleted >= (_selectedRecipe.Hits ?? 0))
                 {
                     _hitsCompleted = 0;
+                    _completeHoldTimer = _completeHoldDuration;
 
                     // Remove input items from inventory
                     foreach (var inputItem in _selectedRecipe.Input)

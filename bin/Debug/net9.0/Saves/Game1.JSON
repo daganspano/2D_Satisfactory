@@ -2,79 +2,81 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 677,
-    "Y": 243
+    "X": 510,
+    "Y": 248
   },
-  "PlayerDirection": 2,
+  "PlayerDirection": 1,
   "PlayerInventory": {
-    "ironOre": 7,
-    "ironIngot": 5,
-    "ironRod": 6
+    "ironOre": 1,
+    "ironIngot": 1,
+    "ironPlate": 2,
+    "ironRod": 8
   },
   "Buildings": {
-    "7d89d249-7cb1-4307-a9d8-0c9bcccaa8b4": {
-      "Id": "c7b27db6-4339-4e4f-a8eb-e189d635bbd5",
+    "7dd33412-b943-4c00-86dc-1b4c8fcd775d": {
+      "Id": "f95a9c24-8d5d-48e2-86e4-5bd08a7757ea",
       "Location": {
         "X": 0,
         "Y": 0
       },
       "Orientation": "vertical"
     },
-    "b79cd212-d177-476d-95b7-5e6fe25c8b6a": {
+    "2ff2bed6-1b4e-40cb-81cb-2e420571da14": {
       "$type": "machine",
       "Recipe": {
-        "Id": "smartPlating_assembler",
-        "Name": "Smart Plating",
+        "Id": "rotor_assembler",
+        "Name": "Rotor",
+        "Plural": "Rotors",
         "MachineId": "assembler",
         "Input": [
           {
-            "Id": "reinforcedIronPlate",
-            "QuantityRequired": 2
+            "Id": "ironRod",
+            "QuantityRequired": 5
           },
           {
-            "Id": "rotor",
-            "QuantityRequired": 2
+            "Id": "screws",
+            "QuantityRequired": 25
           }
         ],
         "Output": [
           {
-            "Id": "smartPlate",
-            "QuantityRequired": 2
+            "Id": "rotor",
+            "QuantityRequired": 1
           }
         ],
         "Hits": null,
-        "Time": 30
+        "Time": 15
       },
       "Input": [
         {
-          "Id": "reinforcedIronPlate",
-          "Name": "Reinforced Iron Plate",
-          "Plural": "Reinforced Iron Plates",
-          "IconIndex": 5,
-          "QuantityRequired": 2,
-          "QuantityAvailable": null
+          "Id": "ironRod",
+          "Name": "Iron Rod",
+          "Plural": "Iron Rods",
+          "IconIndex": 3,
+          "QuantityRequired": 5,
+          "QuantityAvailable": 1
         },
+        {
+          "Id": "screws",
+          "Name": "Screws",
+          "Plural": "Screws",
+          "IconIndex": 4,
+          "QuantityRequired": 25,
+          "QuantityAvailable": 2
+        }
+      ],
+      "Output": [
         {
           "Id": "rotor",
           "Name": "Rotor",
           "Plural": "Rotors",
           "IconIndex": 6,
-          "QuantityRequired": 2,
-          "QuantityAvailable": null
+          "QuantityRequired": 1,
+          "QuantityAvailable": 20
         }
       ],
-      "Output": [
-        {
-          "Id": "smartPlate",
-          "Name": "Smart Plate",
-          "Plural": "Smart Plates",
-          "IconIndex": 7,
-          "QuantityRequired": 2,
-          "QuantityAvailable": null
-        }
-      ],
-      "Progress": 0,
-      "Id": "7868973e-f800-4451-9a45-f623130e680e",
+      "TimeCompleted": 0,
+      "Id": "d84c1cd9-477b-4adc-899d-317311a87ac8",
       "Location": {
         "X": 0,
         "Y": 0

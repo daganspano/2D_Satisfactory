@@ -7,8 +7,6 @@ namespace _2D_Satisfactory.Screens.AssemblerClasses;
 
 public class AssemblerHandler : GameComponent
 {
-    private static readonly List<Item> _noItems = new List<Item>();
-
     // Resolved on every use: GameData.Buildings is empty until a game is started and is replaced on every new/loaded game.
     private Func<MachineBuilding> _getMachine;
     private List<Recipe> _recipes;
@@ -25,11 +23,18 @@ public class AssemblerHandler : GameComponent
         if (machine != null) machine.Recipe = _recipes[recipeIndex];
     }
 
-    public (List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfo()
+    public int GetSelectedRecipeIndex()
     {
         MachineBuilding machine = _getMachine();
-        if (machine == null) return (_noItems, _noItems, 0f);
-        return (machine.Input, machine.Output, machine.Progress);
+        if (machine == null) return -1;
+        return _recipes.FindIndex(r => r.Id == machine.Recipe.Id);
+    }
+
+    public (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfo()
+    {
+        MachineBuilding machine = _getMachine();
+        if (machine == null) return ("", [], [], 0f);
+        return (machine.Recipe.Plural, machine.Input, machine.Output, machine.Progress);
     }
 
     public override void Update(GameTime gameTime)

@@ -14,6 +14,16 @@ public class Background : DrawableGameComponent
 
     #endregion
 
+    #region Public Properties
+
+    public Rectangle Bounds
+    {
+        get => _bounds;
+        set => _bounds = value;
+    }
+
+    #endregion
+
     #region Constructor
 
     public Background(Game game, Rectangle? bounds, Color? color) : base(game)
