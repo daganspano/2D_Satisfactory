@@ -37,6 +37,42 @@ public class AssemblerHandler : GameComponent
         return (machine.Recipe.Plural, machine.Input, machine.Output, machine.Progress);
     }
 
+    public void MoveItems(string itemId, string howMany)
+    {
+        MachineBuilding machine = _getMachine();
+        if (machine == null) return;
+
+        if (!GameData.PlayerInventory.ContainsKey(itemId)) return;
+
+        int amountInInventory = GameData.PlayerInventory[itemId];
+        if (amountInInventory <= 0) return;
+
+        if (howMany == "all")
+        {
+            GameData.PlayerInventory[itemId] = 0;
+            foreach (var item in machine.Input)
+            {
+                if (item.Id == itemId)
+                {
+                    item.QuantityAvailable += amountInInventory;
+                    break;
+                }
+            }
+        }
+        else if (howMany == "one")
+        {
+            GameData.PlayerInventory[itemId] -= 1;
+            foreach (var item in machine.Input)
+            {
+                if (item.Id == itemId)
+                {
+                    item.QuantityAvailable += 1;
+                    break;
+                }
+            }
+        }
+    }
+
     public override void Update(GameTime gameTime)
     {
         _getMachine()?.UpdateProgress((float)gameTime.ElapsedGameTime.TotalSeconds);

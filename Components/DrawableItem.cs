@@ -9,6 +9,8 @@ public class DrawableItem : DrawableGameComponent
 {
     #region Private Fields
 
+    private bool _isVisible;
+    private bool _isHovered;
     private SpriteBatch _spriteBatch;
     private Background _background;
 
@@ -31,15 +33,40 @@ public class DrawableItem : DrawableGameComponent
 
     #region Constructor
 
-    public DrawableItem(Game game, Point location, int size, int iconIndex, int numberOfItem, int? numberRequired): base(game)
+    public DrawableItem(Game game, bool isVisible, Point location, int size, int iconIndex, int numberOfItem, int? numberRequired): base(game)
     {
         Rectangle bounds = new Rectangle(location, new Point(size, size));
         _background = new Background(game, bounds, Color.LightGray);
+        _numberDisplayBackground = new Background(game, null, Color.DarkOrange);
         
         SetIconProperties(iconIndex);
     
+        _isVisible = isVisible;
         _numberOfItem = numberOfItem;
         _numberRequired = numberRequired ?? -1;
+    }
+
+    #endregion
+
+    #region Public Methods
+
+    public void Update(bool isVisible, bool isHovered, Point location, int numberOfItem, int? numberRequired)
+    {
+        _isVisible = isVisible;
+        if (!_isVisible) return;
+
+        if (_isHovered != isHovered)
+        {
+            _isHovered = isHovered;
+            _background.SetColor(_isHovered ? Color.Gray : Color.LightGray);
+        }
+
+        _numberOfItem = numberOfItem;
+        _numberRequired = numberRequired ?? -1;
+
+        _background.SetBounds(new Rectangle(location, _background.Bounds.Size));
+        _iconPosition = _background.Bounds.Center.ToVector2() - new Vector2(32, 32) * _iconScale / 2f;
+        SetNumberDisplayProperties();
     }
 
     #endregion
@@ -55,6 +82,7 @@ public class DrawableItem : DrawableGameComponent
         _font = Game.Content.Load<SpriteFont>("Orbitron-Regular");
 
         SetNumberDisplayProperties();
+        _numberDisplayBackground.Initialize();
 
         // Load background
         _background.Initialize();
@@ -65,6 +93,8 @@ public class DrawableItem : DrawableGameComponent
 
     public override void Draw(GameTime gameTime)
     {
+        if (!_isVisible) return;
+
         // Draw background
         _background.Draw(gameTime);
 
@@ -103,8 +133,7 @@ public class DrawableItem : DrawableGameComponent
         Point backgroundSize = new Point((int)(textSize.X + 4), (int)(textSize.Y + 4));
         Point backgroundLocation = _background.Bounds.Location + _background.Bounds.Size - backgroundSize;
         Rectangle numberDisplayBounds = new Rectangle(backgroundLocation, backgroundSize);
-        _numberDisplayBackground = new Background(Game, numberDisplayBounds, Color.DarkOrange);
-        _numberDisplayBackground.Initialize();
+        _numberDisplayBackground.SetBounds(numberDisplayBounds);
 
         _numberDisplayTextPosition = numberDisplayBounds.Location.ToVector2() + new Vector2(2, 2);
     }

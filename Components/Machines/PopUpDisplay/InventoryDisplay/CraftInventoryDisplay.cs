@@ -10,10 +10,16 @@ public class CraftInventoryDisplay : DrawableGameComponent
     private RelevantItems _relevantItems;
     private SpriteFont _font;
 
-    public CraftInventoryDisplay(Game game, Rectangle bounds, int padding, GetCraftingInfoDelegate getCraftingInfo) : base(game)
+    public CraftInventoryDisplay(Game game, Rectangle bounds, int padding, GetCraftingInfoDelegate getCraftingInfo, MoveItemsDelegate moveItems) : base(game)
     {
         _background = new Background(game, bounds, Color.Black * 0.8f);
-        _relevantItems = new RelevantItems(game, position: new Vector2(bounds.X + padding, bounds.Y + padding), width: bounds.Width - 2 * padding, getCraftingInfo);
+        _relevantItems = new RelevantItems(
+            game, 
+            position: new Vector2(bounds.X + padding, bounds.Y + padding), 
+            width: bounds.Width - 2 * padding, 
+            getCraftingInfo, 
+            moveItems
+        );
     }
 
     protected override void LoadContent()

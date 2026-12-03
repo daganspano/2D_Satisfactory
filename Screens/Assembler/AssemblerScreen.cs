@@ -11,6 +11,7 @@ public class AssemblerScreen : MachineScreen
     private SetSelectedRecipeDelegate _setSelectedRecipe;
     private GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
     private GetCraftingInfoDelegate _getCraftingInfo;
+    private MoveItemsDelegate _moveItems;
 
     public AssemblerScreen(Game game, Func<MachineBuilding> getMachine) : base(game)
     {
@@ -20,6 +21,7 @@ public class AssemblerScreen : MachineScreen
         _setSelectedRecipe = assemblerHandler.SetSelectedRecipe;
         _getSelectedRecipeIndex = assemblerHandler.GetSelectedRecipeIndex;
         _getCraftingInfo = assemblerHandler.GetCraftingInfo;
+        _moveItems = assemblerHandler.MoveItems;
 
         Components.Add(assemblerHandler);
     }
@@ -32,4 +34,5 @@ public class AssemblerScreen : MachineScreen
 
     protected override GetCraftingInfoDelegate GetGetCraftingInfo() => _getCraftingInfo;
 
+    protected override MoveItemsDelegate GetMoveItems() => _moveItems;
 }

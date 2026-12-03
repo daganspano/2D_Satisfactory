@@ -2,15 +2,17 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 510,
-    "Y": 248
+    "X": 626,
+    "Y": 113
   },
-  "PlayerDirection": 1,
+  "PlayerDirection": 2,
   "PlayerInventory": {
-    "ironOre": 1,
-    "ironIngot": 1,
-    "ironPlate": 2,
-    "ironRod": 8
+    "ironOre": 0,
+    "ironIngot": 0,
+    "ironPlate": 14,
+    "ironRod": 0,
+    "screws": 0,
+    "smartPlate": 53
   },
   "Buildings": {
     "7dd33412-b943-4c00-86dc-1b4c8fcd775d": {
@@ -54,7 +56,7 @@
           "Plural": "Iron Rods",
           "IconIndex": 3,
           "QuantityRequired": 5,
-          "QuantityAvailable": 1
+          "QuantityAvailable": 5
         },
         {
           "Id": "screws",
@@ -62,7 +64,7 @@
           "Plural": "Screws",
           "IconIndex": 4,
           "QuantityRequired": 25,
-          "QuantityAvailable": 2
+          "QuantityAvailable": 62
         }
       ],
       "Output": [
@@ -72,10 +74,10 @@
           "Plural": "Rotors",
           "IconIndex": 6,
           "QuantityRequired": 1,
-          "QuantityAvailable": 20
+          "QuantityAvailable": 21
         }
       ],
-      "TimeCompleted": 0,
+      "TimeCompleted": 7.9499974,
       "Id": "d84c1cd9-477b-4adc-899d-317311a87ac8",
       "Location": {
         "X": 0,

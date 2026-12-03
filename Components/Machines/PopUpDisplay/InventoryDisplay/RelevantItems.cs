@@ -3,6 +3,7 @@ using System.Linq;
 using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 
@@ -11,6 +12,9 @@ public class RelevantItems : DrawableGameComponent
     #region Private Fields
 
     private SpriteBatch _spriteBatch;
+    private GetCraftingInfoDelegate _getCraftingInfo;
+    private MoveItemsDelegate _moveItems;
+    private MouseState _previousMouseState;
 
     // Label properties
     private SpriteFont _font;
@@ -19,9 +23,8 @@ public class RelevantItems : DrawableGameComponent
     private float _labelScale;
 
     // Item properties
-    private List<DrawableItem> _itemComponents = [];
-    private List<(string Id, int Count)> _shownItems = [];
-    private GetCraftingInfoDelegate _getCraftingInfo;
+    private List<Item> _items;
+    private List<DrawableItem> _itemComponents;
     private Point _startingLocation;
     private int _width;
 
@@ -29,15 +32,18 @@ public class RelevantItems : DrawableGameComponent
 
     #region Constructor
 
-    public RelevantItems(Game game, Vector2 position, int width, GetCraftingInfoDelegate getCraftingInfo) : base(game)
+    public RelevantItems(Game game, Vector2 position, int width, GetCraftingInfoDelegate getCraftingInfo, MoveItemsDelegate moveItems) : base(game)
     {
+        // Set delegates
+        _getCraftingInfo = getCraftingInfo;
+        _moveItems = moveItems;
+
         // Set label properties
         _labelText = "Relevant Items:";
         _labelPosition = position;
         _labelScale = 0.75f;
 
-        // Item layout
-        _getCraftingInfo = getCraftingInfo;
+        // Items properties
         _startingLocation = (position + new Vector2(0, 24)).ToPoint();
         _width = width;
     }
@@ -55,13 +61,13 @@ public class RelevantItems : DrawableGameComponent
         _font = Game.Content.Load<SpriteFont>("Orbitron-Regular");
 
         // Load items
-        RefreshItems();
+        SetItems();
     }
 
     public override void Update(GameTime gameTime)
     {
         // Inventory and selected recipe can change at any time, so rebuild when they do
-        RefreshItems();
+        UpdateItems();
     }
 
     public override void Draw(GameTime gameTime)
@@ -81,46 +87,95 @@ public class RelevantItems : DrawableGameComponent
 
     #region Private Methods
 
-    private void RefreshItems()
+    private void SetItems()
     {
         var (_, inputItems, outputItems, _) = _getCraftingInfo();
+        _items = [ .. inputItems, .. outputItems ];
 
-        // Collect relevant items the player currently owns
-        List<Item> ownedItems = [];
-        List<(string Id, int Count)> snapshot = [];
-        foreach (var item in inputItems.Concat(outputItems))
-        {
-            if (!GameData.PlayerInventory.TryGetValue(item.Id, out int count) || count <= 0) continue;
-            ownedItems.Add(item);
-            snapshot.Add((item.Id, count));
-        }
-
-        if (snapshot.SequenceEqual(_shownItems)) return;
-        _shownItems = snapshot;
-
-        SetItems(ownedItems);
-    }
-
-    private void SetItems(List<Item> items)
-    {
         _itemComponents = [];
         Point itemComponentLocation = _startingLocation;
         int itemSize = 48;
         int padding = 2;
         int itemsPerRow = _width / (itemSize + padding);
-
-        for (int i = 0; i < items.Count; i++)
+        
+        for (int i = 0; i < _items.Count; i++)
         {
-            var itemComponent = new DrawableItem(Game, itemComponentLocation, itemSize, items[i].IconIndex, numberOfItem: GameData.PlayerInventory[items[i].Id], numberRequired: null);
+            bool hasItemKey = GameData.PlayerInventory.ContainsKey(_items[i].Id);
+            bool isVisible = hasItemKey && GameData.PlayerInventory[_items[i].Id] > 0;
+
+            var itemComponent = new DrawableItem(
+                Game, 
+                isVisible,
+                itemComponentLocation, 
+                itemSize, 
+                iconIndex: _items[i].IconIndex, 
+                numberOfItem: hasItemKey ? GameData.PlayerInventory[_items[i].Id] : 0,
+                numberRequired: null
+            );
             itemComponent.Initialize();
             _itemComponents.Add(itemComponent);
 
-            if ((i + 1) % itemsPerRow == 0)
+            if (isVisible) 
             {
-                itemComponentLocation.X = _startingLocation.X;
-                itemComponentLocation.Y += itemSize + padding;
+                if ((i + 1) % itemsPerRow == 0)
+                {
+                    itemComponentLocation.X = _startingLocation.X;
+                    itemComponentLocation.Y += itemSize + padding;
+                }
+                else itemComponentLocation.X += itemSize + padding;
             }
-            else itemComponentLocation.X += itemSize + padding;
+        }
+    }
+
+    private void UpdateItems()
+    {
+        var (_, inputItems, outputItems, _) = _getCraftingInfo();
+        List<Item> items = [ .. inputItems, .. outputItems ];
+        if (!items.SequenceEqual(_items))
+        {
+            SetItems();
+            return;
+        }
+        _items = items;
+
+        MouseState mouseState = Mouse.GetState();
+        MouseState previousMouseState = _previousMouseState;
+        _previousMouseState = mouseState;
+
+        Point itemComponentLocation = _startingLocation;
+        int itemSize = 48;
+        int padding = 2;
+        int itemsPerRow = _width / (itemSize + padding);
+
+        for (int i = 0; i < _itemComponents.Count; i++)
+        {
+            bool hasItemKey = GameData.PlayerInventory.ContainsKey(items[i].Id);
+            bool isVisible = hasItemKey && GameData.PlayerInventory[_items[i].Id] > 0;
+            bool isHovered = isVisible && new Rectangle(itemComponentLocation, new Point(itemSize, itemSize)).Contains(mouseState.Position);
+
+            if (isHovered)
+            {
+                if (mouseState.LeftButton == ButtonState.Pressed && previousMouseState.LeftButton != ButtonState.Pressed) _moveItems(items[i].Id, "all");
+                else if (mouseState.RightButton == ButtonState.Pressed && previousMouseState.RightButton != ButtonState.Pressed) _moveItems(items[i].Id, "one");
+            }
+
+            _itemComponents[i].Update(
+                isVisible,
+                isHovered,
+                itemComponentLocation,
+                numberOfItem: hasItemKey ? GameData.PlayerInventory[_items[i].Id] : 0,
+                numberRequired: null
+            );
+
+            if (isVisible) 
+            {
+                if ((i + 1) % itemsPerRow == 0)
+                {
+                    itemComponentLocation.X = _startingLocation.X;
+                    itemComponentLocation.Y += itemSize + padding;
+                }
+                else itemComponentLocation.X += itemSize + padding;
+            }
         }
     }
 

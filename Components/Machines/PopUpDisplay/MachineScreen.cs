@@ -10,6 +10,8 @@ public delegate void SetSelectedRecipeDelegate(int recipeIndex);
 public delegate int GetSelectedRecipeIndexDelegate();
 public delegate (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfoDelegate();
 
+public delegate void MoveItemsDelegate(string itemId, string howMany);
+
 public abstract class MachineScreen : Screen
 {
     #region Private Fields
@@ -41,6 +43,8 @@ public abstract class MachineScreen : Screen
     protected abstract GetSelectedRecipeIndexDelegate GetGetSelectedRecipeIndex();
 
     protected abstract GetCraftingInfoDelegate GetGetCraftingInfo();
+
+    protected abstract MoveItemsDelegate GetMoveItems();
 
     #endregion
 
@@ -108,7 +112,13 @@ public abstract class MachineScreen : Screen
         DrawableGameComponent bottomDisplay = GetBottomDisplay();
         
         // Initialize Inventory Display
-        CraftInventoryDisplay inventoryDisplay = new CraftInventoryDisplay(_game, _inventoryDisplayBounds, padding: 8, getCraftingInfo: GetGetCraftingInfo());
+        CraftInventoryDisplay inventoryDisplay = new CraftInventoryDisplay(
+            _game,
+            _inventoryDisplayBounds,
+            padding: 8,
+            getCraftingInfo: GetGetCraftingInfo(),
+            moveItems: GetMoveItems()
+        );
 
         // Add components to the screen
         Components.Add(background);

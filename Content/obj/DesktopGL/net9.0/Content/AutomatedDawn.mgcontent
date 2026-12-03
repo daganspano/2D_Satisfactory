@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PipelineBuildEvent xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <SourceFile>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sound/AutomatedDawn.mp3</SourceFile>
-  <SourceTime>2026-10-02T12:18:03.3692527-05:00</SourceTime>
+  <SourceTime>2026-12-02T19:40:57.5649166-06:00</SourceTime>
   <DestFile>C:/Users/ds032/source/repos/2D_Satisfactory/Content/bin/DesktopGL/Content/AutomatedDawn.xnb</DestFile>
-  <DestTime>2026-12-02T12:49:20.1774888-06:00</DestTime>
+  <DestTime>2026-12-02T19:42:05.9944511-06:00</DestTime>
   <Importer>Mp3Importer</Importer>
   <ImporterTime>2026-08-14T16:50:10-05:00</ImporterTime>
   <Processor>SongProcessor</Processor>
