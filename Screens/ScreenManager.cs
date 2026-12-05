@@ -1,6 +1,8 @@
-using _2D_Satisfactory.Screens.Crafting;
 using _2D_Satisfactory.Screens.MainGame;
 using _2D_Satisfactory.Screens.Title;
+using _2D_Satisfactory.Screens.WinScreenClasses;
+using _2D_Satisfactory.Screens.Crafting;
+using _2D_Satisfactory.Screens.AssemblerClasses;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
@@ -37,10 +39,32 @@ public class ScreenManager : DrawableGameComponent
     {
         _screens = new Dictionary<string, Screen>()
         { 
-            { "TitleScreen", new TitleScreen(game, HandleStart, hasContinue: FileManager.GameExists()) },
-            { "GameScreen", new GameScreen(game, onOpenCraftingMenu: HandleToggleCraftingMenu) },
-            { "PauseScreen", new PauseScreen(game, onResume: HandleTogglePause, onExit: HandleExitGame) },
-            { "CraftingScreen", new CraftingScreen(game) }
+            { "TitleScreen", new TitleScreen(
+                game, 
+                onStart: HandleStart, 
+                hasContinue: FileManager.GameExists()
+            ) },
+            { "GameScreen", new GameScreen(
+                game, 
+                onOpenMenu: HandleOpenMenu
+            ) },
+            { "PauseScreen", new PauseScreen(
+                game, 
+                onResume: HandleTogglePause, 
+                onExit: HandleExitGame
+            ) },
+            { "CraftingScreen", new CraftingScreen(
+                game
+            ) },
+            { "AssemblerScreen", new AssemblerScreen(
+                game,
+                getMachine: () => GameData.InteractingBuilding as MachineBuilding
+            ) },
+            { "WinScreen", new WinScreen(
+                game, 
+                onRestart: () => HandleStart(isNew: true), 
+                onExit: HandleExitGame
+            ) }
         };
         
         _setMusicPlayerState = setMusicPlayerState;
@@ -49,6 +73,8 @@ public class ScreenManager : DrawableGameComponent
         _screens["GameScreen"].ScreenState = ScreenState.Inactive;
         _screens["PauseScreen"].ScreenState = ScreenState.Inactive;
         _screens["CraftingScreen"].ScreenState = ScreenState.Inactive;
+        _screens["AssemblerScreen"].ScreenState = ScreenState.Inactive;
+        _screens["WinScreen"].ScreenState = ScreenState.Inactive;
     }
 
     /// <summary>
@@ -74,7 +100,7 @@ public class ScreenManager : DrawableGameComponent
 
         if (isEscDown && !_wasEscDown)
         {
-            if (_screens["CraftingScreen"].ScreenState == ScreenState.Active) HandleToggleCraftingMenu();
+            if (_screens["GameScreen"].ScreenState == ScreenState.Paused && _screens["PauseScreen"].ScreenState == ScreenState.Inactive) CloseMenu();
             else HandleTogglePause();
         }
 
@@ -111,8 +137,11 @@ public class ScreenManager : DrawableGameComponent
         if (isNew) GameData.NewGame();
         else GameData.LoadGame();
 
+        (_screens["GameScreen"] as GameScreen).LoadBuildings();
+
         _screens["TitleScreen"].ScreenState = ScreenState.Inactive;
         _screens["GameScreen"].ScreenState = ScreenState.Active;
+        _screens["WinScreen"].ScreenState = ScreenState.Active;
         _setMusicPlayerState(SongState.MainGame);
     }
 
@@ -121,14 +150,18 @@ public class ScreenManager : DrawableGameComponent
     /// </summary>
     private void HandleTogglePause()
     {
+        if (_screens["TitleScreen"].ScreenState == ScreenState.Active) return;
+
         if (_screens["PauseScreen"].ScreenState == ScreenState.Inactive)
         {
             _screens["GameScreen"].ScreenState = ScreenState.Paused;
+            _screens["WinScreen"].ScreenState = ScreenState.Inactive;
             _screens["PauseScreen"].ScreenState = ScreenState.Active;
         }
         else
         {
             _screens["GameScreen"].ScreenState = ScreenState.Active;
+            _screens["WinScreen"].ScreenState = ScreenState.Active;
             _screens["PauseScreen"].ScreenState = ScreenState.Inactive;
         }
     }
@@ -141,9 +174,11 @@ public class ScreenManager : DrawableGameComponent
     {
         GameData.SaveGame();
         if (toDesktop) Game.Exit();
+        (_screens["TitleScreen"] as TitleScreen).UpdateButtonsWithContinue();
 
         _screens["PauseScreen"].ScreenState = ScreenState.Inactive;
         _screens["GameScreen"].ScreenState = ScreenState.Inactive;
+        _screens["WinScreen"].ScreenState = ScreenState.Inactive;
         _screens["TitleScreen"].ScreenState = ScreenState.Active;
         _setMusicPlayerState(SongState.TitleScreen);
     }
@@ -156,12 +191,40 @@ public class ScreenManager : DrawableGameComponent
         if (_screens["CraftingScreen"].ScreenState == ScreenState.Inactive)
         {
             _screens["GameScreen"].ScreenState = ScreenState.Paused;
+            _screens["WinScreen"].ScreenState = ScreenState.Inactive;
             _screens["CraftingScreen"].ScreenState = ScreenState.Active;
         }
         else
         {
             _screens["GameScreen"].ScreenState = ScreenState.Active;
+            _screens["WinScreen"].ScreenState = ScreenState.Active;
             _screens["CraftingScreen"].ScreenState = ScreenState.Inactive;
         }
+    }
+
+    private void HandleOpenMenu(string machine)
+    {
+        // Pause the game and hide the win screen
+        _screens["GameScreen"].ScreenState = ScreenState.Paused;
+        _screens["WinScreen"].ScreenState = ScreenState.Inactive;
+
+        // Open the screen for the specified machine
+        switch (machine)
+        {
+            case "craftingBench":
+                _screens["CraftingScreen"].ScreenState = ScreenState.Active;
+                break;
+            case "assembler":
+                _screens["AssemblerScreen"].ScreenState = ScreenState.Active;
+                break;
+        }
+    }
+
+    private void CloseMenu()
+    {
+        _screens["GameScreen"].ScreenState = ScreenState.Active;
+        _screens["WinScreen"].ScreenState = ScreenState.Active;
+        _screens["CraftingScreen"].ScreenState = ScreenState.Inactive;
+        _screens["AssemblerScreen"].ScreenState = ScreenState.Inactive;
     }
 }

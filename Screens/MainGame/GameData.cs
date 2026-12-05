@@ -1,6 +1,7 @@
 
 using _2D_Satisfactory.Components.CharacterClasses;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens.MainGame;
@@ -18,6 +19,13 @@ public static class GameData
     public static Vector2 ScreenSize { get; set; } = Vector2.Zero;
 
     public static List<Rectangle> ObjectHitBoxes { get; set; } = new List<Rectangle>();
+
+    public static List<Building> Buildings { get; set; } = new List<Building>();
+
+    /// <summary>
+    /// The building the player is currently in range of, or null if none.
+    /// </summary>
+    public static Building InteractingBuilding { get; set; }
 
     #endregion
 
@@ -103,15 +111,30 @@ public static class GameData
         PlayerPosition = (0.5f * ScreenSize).ToPoint();
         PlayerDirection = DirectionFrame.Down;
         PlayerInventory = new Dictionary<string, int>();
-
-        SaveData defaultData = new SaveData()
+        Buildings = new List<Building>
         {
-            Character = Character,
-            PlayerSpeed = PlayerSpeed,
-            PlayerPosition = PlayerPosition,
-            PlayerDirection = PlayerDirection,
-            PlayerInventory = PlayerInventory
+            new Building(
+                id: Guid.NewGuid().ToString(), 
+                location: new Point(30, 15), 
+                orientation: "vertical"
+            ),
+            new MachineBuilding(
+                id: Guid.NewGuid().ToString(), 
+                location: new Point(40, 5), 
+                recipeId: Data.GetRecipesForMachine("assembler")[0].Id, 
+                orientation: "horizontal"
+            )
         };
+        InteractingBuilding = null;
+
+        SaveData defaultData = new SaveData(
+            Character,
+            PlayerSpeed,
+            PlayerPosition,
+            PlayerDirection,
+            PlayerInventory,
+            Buildings
+        );
         
         FileManager.SaveGame(defaultData);
     }
@@ -128,6 +151,8 @@ public static class GameData
         PlayerPosition = saveData.PlayerPosition;
         PlayerDirection = saveData.PlayerDirection;
         PlayerInventory = saveData.PlayerInventory;
+        Buildings = saveData.Buildings;
+        InteractingBuilding = null;
     }
 
     /// <summary>
@@ -135,14 +160,14 @@ public static class GameData
     /// </summary>
     public static void SaveGame()
     {
-        SaveData saveData = new SaveData()
-        {
-            Character = Character,
-            PlayerSpeed = PlayerSpeed,
-            PlayerPosition = PlayerPosition,
-            PlayerDirection = PlayerDirection,
-            PlayerInventory = PlayerInventory
-        };
+        SaveData saveData = new SaveData(
+            Character,
+            PlayerSpeed,
+            PlayerPosition,
+            PlayerDirection,
+            PlayerInventory,
+            Buildings
+        );
 
         FileManager.SaveGame(saveData);
     }

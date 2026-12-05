@@ -10,27 +10,47 @@ namespace _2D_Satisfactory.Screens.Crafting;
 /// </summary>
 public class CraftHandler : GameComponent
 {
-    private UpdateDisplayInfoDelegate _updateDisplayInfo;
+    #region Private Fields
+
     private List<Recipe> _recipes;
     private Recipe _selectedRecipe;
+    private List<Recipe.Item> _inputItems;
+    private List<Recipe.Item> _outputItems;
     private bool _isCrafting;
     private int _hitsCompleted;
     private double _hitTimer;
     private static double _hitSpeed = 0.25;
+    private double _completeHoldTimer;
+    private static double _completeHoldDuration = 0.1;
+
+    #endregion
+
+    #region Public Properties
+
+    public List<Recipe> Recipes => _recipes;
+
+    #endregion
+
+    #region Constructor
 
     /// <summary>
     /// Initializes a new instance of the CraftHandler class with the specified game and display update delegate.
     /// </summary>
     /// <param name="game">The game instance.</param>
     /// <param name="updateDisplayInfo">The delegate used to update the crafting display.</param>
-    public CraftHandler(Game game, UpdateDisplayInfoDelegate updateDisplayInfo) : base(game)
+    public CraftHandler(Game game) : base(game)
     {
-        _updateDisplayInfo = updateDisplayInfo;
-        var allRecipes = Data.GetRecipes();
-        _recipes = allRecipes.FindAll(r => r.MachineId == "bench");
+        _recipes = Data.GetRecipesForMachine("bench");
         _selectedRecipe = _recipes[0];
+        _inputItems = new List<Recipe.Item>();
+        _outputItems = new List<Recipe.Item>();
+        SetRecipeItems();
         _hitsCompleted = 0;
     }
+
+    #endregion
+
+    #region Public Methods
 
     /// <summary>
     /// Toggles the crafting state. If crafting is currently active, it will stop crafting; if it is inactive, it will start crafting. Validates the availability of required items before toggling.
@@ -50,7 +70,33 @@ public class CraftHandler : GameComponent
         }
         
         _hitsCompleted = 0;
+        _hitTimer = 0;
+        _completeHoldTimer = 0;
     }
+
+    public void SetSelectedRecipe(int recipeIndex)
+    {
+        if (recipeIndex < 0 || recipeIndex >= _recipes.Count) throw new ArgumentOutOfRangeException(nameof(recipeIndex), "Invalid recipe index.");
+        if (_selectedRecipe == _recipes[recipeIndex]) return;
+        _selectedRecipe = _recipes[recipeIndex];
+        SetRecipeItems();
+        _isCrafting = false;
+        _hitsCompleted = 0;
+        _hitTimer = 0;
+        _completeHoldTimer = 0;
+    }
+
+    public int GetSelectedRecipeIndex() => _recipes.IndexOf(_selectedRecipe);
+
+    public (string pluralRecipeName, List<Recipe.Item> inputItems, List<Recipe.Item> outputItems, float progress) GetCraftingInfo()
+    {
+        float progress = _completeHoldTimer > 0 ? 1f : _hitsCompleted / (_selectedRecipe.Hits ?? 1f);
+        return (_selectedRecipe.Plural, _inputItems, _outputItems, progress);
+    }
+
+    #endregion
+
+    #region Override Methods
 
     /// <summary>
     /// Updates the crafting process based on the elapsed game time. If crafting is active, it checks for item availability, increments the hit timer, and processes completed hits to update the player's inventory accordingly.
@@ -59,7 +105,7 @@ public class CraftHandler : GameComponent
     /// <exception cref="InvalidOperationException">Thrown if the required items for crafting are not available.</exception>
     public override void Update(GameTime gameTime)
     {
-        UpdateDisplay();
+        if (_completeHoldTimer > 0) _completeHoldTimer -= gameTime.ElapsedGameTime.TotalSeconds;
 
         if (_isCrafting)
         {
@@ -71,6 +117,7 @@ public class CraftHandler : GameComponent
             {
                 Console.WriteLine(ex.Message);
                 _isCrafting = false;
+                return;
             }
         
             _hitTimer += gameTime.ElapsedGameTime.TotalSeconds;
@@ -82,13 +129,13 @@ public class CraftHandler : GameComponent
 
                 if (_hitsCompleted >= (_selectedRecipe.Hits ?? 0))
                 {
-                    _hitsCompleted = 0;
-
                     // Remove input items from inventory
                     foreach (var inputItem in _selectedRecipe.Input)
                     {
                         if (!GameData.PlayerInventory.ContainsKey(inputItem.Id)) throw new InvalidOperationException($"Not enough {inputItem.Id} to craft {_selectedRecipe.Name}.");
                         GameData.PlayerInventory[inputItem.Id] -= inputItem.QuantityRequired;
+
+                        _inputItems.Find(item => item.Id == inputItem.Id).QuantityAvailable -= inputItem.QuantityRequired;
                     }
 
                     // Add output items to inventory
@@ -96,47 +143,48 @@ public class CraftHandler : GameComponent
                     {
                         if (!GameData.PlayerInventory.ContainsKey(outputItem.Id)) GameData.PlayerInventory[outputItem.Id] = 0;
                         GameData.PlayerInventory[outputItem.Id] += outputItem.QuantityRequired;
+
+                        _outputItems.Find(item => item.Id == outputItem.Id).QuantityAvailable += outputItem.QuantityRequired;
                     }
+                    
+                    _hitsCompleted = 0;
+                    _completeHoldTimer = _completeHoldDuration;
                 }
             }
         }
     }
 
-    /// <summary>
-    /// Updates the display with the current input and output items, their quantities, and the crafting progress. This method retrieves the necessary item information from the data source and prepares it for display.
-    /// </summary>
-    private void UpdateDisplay()
+    #endregion
+
+    #region Private Methods
+
+    private void SetRecipeItems()
     {
-        List<Item> inputItems = new List<Item>();
+        // Set input items
+        _inputItems.Clear();
         foreach (Recipe.Item recipeItem in _selectedRecipe.Input)
         {
             Item item = Data.GetItem(recipeItem.Id);
-            inputItems.Add(new Item
-            {
-                Id = item.Id,
-                Name = item.Name,
-                Plural = item.Plural,
-                Icon = item.Icon,
-                QuantityRequired = recipeItem.QuantityRequired,
-                QuantityAvailable = GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
-            });
+            _inputItems.Add(new Recipe.Item
+            (
+                item.Id,
+                recipeItem.QuantityRequired,
+                quantityAvailable: GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
+            ));
         }
 
-        List<Item> outputItems = new List<Item>();
+        // Set output items
+        _outputItems.Clear();
         foreach (Recipe.Item recipeItem in _selectedRecipe.Output)
         {
             Item item = Data.GetItem(recipeItem.Id);
-            outputItems.Add(new Item
-            {
-                Id = item.Id,
-                Name = item.Name,
-                Plural = item.Plural,
-                Icon = item.Icon,
-                QuantityRequired = recipeItem.QuantityRequired,
-            });
+            _outputItems.Add(new Recipe.Item
+            (
+                item.Id,
+                recipeItem.QuantityRequired,
+                quantityAvailable: GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
+            ));
         }
-        
-        _updateDisplayInfo(inputItems, outputItems, _selectedRecipe.Hits ?? 0, _hitsCompleted);
     }
 
     /// <summary>
@@ -155,4 +203,6 @@ public class CraftHandler : GameComponent
             }
         }
     }
+
+    #endregion
 }
