@@ -12,7 +12,7 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 ### Title Screen
 
 - Click the "Continue" `Button` to continue your previous game.
-- Click the "Start" or "Resume" `Button` to begin a new game (Will remove the previous game save).
+- Click the "Start" or "Restart" `Button` to begin a new game (Will remove the previous game save).
 - Click the "Exit" `Button` to close the game.
 - Watch the `TitleCharacter`s bounce around the screen and collide with one another and the screen borders.
 
@@ -21,12 +21,31 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 - Move the `GameCharacter` with WASD or the arrow keys on the keyboard, or use the left joystick on the gamepad.
 - Stand on the iron ore deposit and hold "E" on keyboard or "X" on the gamepad to collect iron ore.
 - Stand in the crafting bench interaction hitbox (blue) and press `E` (keyboard) or `X` (gamepad) to open the crafting menu.
+- Stand in the assembler interaction hitbox (blue) and press `E` (keyboard) or `X` (gamepad) to open the assembler menu.
+- Craft 50 Smart Plates to win. The progress bar at the top of the screen shows your progress.
 - Press "Esc" on the keyboard or "Start" on the gamepad to open and close the pause menu.
 
 ### Crafting Screen
 
-- Left Click the button (mouse), press `Space` (keyboard), or press `X` (gamepad) to toggle starting and stopping crafting (will not work if there isn't enough iron ore in the players inventory).
+- Left Click a recipe in the list on the left to select it.
+- Left Click the button (mouse), press `Space` (keyboard), or press `X` (gamepad) to toggle starting and stopping crafting (will not work if there aren't enough ingredients in the players inventory).
 - Press `Esc` on the keyboard or `Start` on the gamepad to close.
+
+### Assembler Screen
+
+- Left Click a recipe in the list on the left to select it (any items in the assembler are returned to the players inventory).
+- Under "Relevant Items" on the right, Left Click an item to move all of it into the assembler, or Right Click to move one.
+- In the center display, Left Click a result to take all of it, or Right Click to take one.
+- The assembler crafts automatically while it has enough ingredients, even while the menu is closed.
+- Press `Esc` on the keyboard or `Start` on the gamepad to close.
+
+### Win Screen
+
+- Shown once there are 50 Smart Plates in the players inventory.
+- Click the "Continue" `Button` to close it and keep playing.
+- Click the "Restart" `Button` to begin a new game (Will remove the previous game save).
+- Click the "Exit to Menu" `Button` to return to the title screen.
+- Click the "Exit to Desktop" `Button` to exit the game.
 
 ### Pause Menu
 
@@ -48,13 +67,139 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 
 ---
 
+## 0.7.0 (Game Project 6)
+
+### Assets Added / Removed
+
+#### Sprites
+
+- `items_atlas.png` (Added): A 32x32 icon for each item.
+
+### Classes Modified / Added / Removed
+
+- `Data.cs` (Modified):
+  - Added the Iron Plate, Iron Rod, Screws, Reinforced Iron Plate, Rotor, and Smart Plate items. Items now have an `IconIndex` into `items_atlas.png`.
+  - Added the Portable Miner, Miner, Smelter, Constructor, and Assembler machines.
+  - Added recipes for each item. Crafting bench recipes use hits, while automated machine recipes use time (seconds).
+  - Added `Building`, which stores a building's ID, tile location, and orientation.
+  - Added `MachineBuilding`, a `Building` that stores its selected recipe, input and output items, and crafting progress. Changing its recipe returns its items to the player's inventory.
+  - Types now use constructors with read-only properties so they can be saved and loaded.
+  - Added `GetRecipesForMachine`, `GetInputRecipesForItem`, `GetOutputRecipesForItem`, and `GetRecipeImageIndex`.
+- `FactoryGame.cs` (Modified): Window size is now 1280x720.
+- `FileManager.cs` (Modified):
+  - `SaveData` is now a struct with a JSON constructor.
+  - Now saves and loads the list of `Building`s (including machine items and progress).
+
+#### Components
+
+- `Background.cs` (Added): A reusable component that draws a solid color rectangle with settable bounds and color.
+- `ButtonClasses/ButtonGroup.cs` (Modified):
+  - Added `SetButtons` to replace the group's buttons at runtime.
+  - No longer updates or draws when not `Visible`.
+- `DrawableItem.cs` (Added): Draws an item slot with its icon from `items_atlas.png`, a hover state, and a quantity display (e.g. `3` or `3/6`).
+- `map.csv` (Added): The tile layout of the map (now 80x45 tiles), written as one digit per tile. It is copied to the output directory on build.
+- `Machines/Assembler.cs` (Added): Represents an assembler in the game world. It is currently just the interaction (blue) and collision (red) hitboxes.
+- `Machines/CraftingBench.cs` (Modified):
+  - Has been moved (Previously `Components/CraftingBench.cs`).
+  - Is now created from `Building` data.
+  - Sets `GameData.InteractingBuilding` when the player is in range.
+- `Machines/PopUpDisplay/CraftDisplay.cs` (Modified):
+  - Has been moved (Previously `Screens/Crafting/CraftDisplay.cs`).
+  - Now shows the selected recipe's name, ingredient and result `DrawableItem`s with their quantities, and the progress bar.
+  - Now gets its information from a `GetCraftingInfoDelegate` instead of being pushed updates.
+  - Results can be clicked to move them into the player's inventory.
+- `Machines/PopUpDisplay/MachineScreen.cs` (Added): An abstract `Screen` for machine menus. Lays out the `RecipeSelector` (left), `CraftDisplay` (center), an optional bottom display, and `CraftInventoryDisplay` (right). Child classes provide the recipes and handler delegates.
+- `Machines/PopUpDisplay/InventoryDisplay/CraftInventoryDisplay.cs` (Added): The inventory panel on the right of a machine menu. Currently contains `RelevantItems`.
+- `Machines/PopUpDisplay/InventoryDisplay/RelevantItems.cs` (Added): Displays the items in the player's inventory that are used by the selected recipe. Clicking an item moves it into the machine.
+- `Machines/PopUpDisplay/RecipeSelector/RecipeItem.cs` (Added): A single recipe entry with an icon and name, and an idle, hover, and selected state.
+- `Machines/PopUpDisplay/RecipeSelector/RecipeSelector.cs` (Added): Lists a machine's recipes and lets the player select one.
+- `Tilemap.cs` (Modified):
+  - Now loads the map from `map.csv` (one digit per tile or comma-separated values) instead of a hard-coded array.
+  - Resets `GameData.InteractingBuilding` each update before buildings check for interaction.
+
+#### Screens
+
+- `Assembler/AssemblerHandler.cs` (Added): Handles the assembler menu logic, including selecting recipes, providing crafting information to the display, and moving items between the player's inventory and the assembler.
+- `Assembler/AssemblerScreen.cs` (Added): Represents the assembler menu. A `MachineScreen` using `AssemblerHandler`.
+- `Crafting/CraftDisplay.cs` (Removed): Moved to `Components/Machines/PopUpDisplay/CraftDisplay.cs`.
+- `Crafting/CraftHandler.cs` (Modified):
+  - Now supports selecting any crafting bench recipe.
+  - Now provides crafting information through `GetCraftingInfo` instead of pushing it to the display.
+  - The progress bar now briefly stays full when a craft completes.
+- `Crafting/CraftingScreen.cs` (Modified): Is now a `MachineScreen` with the `CraftButton` as its bottom display.
+- `Crafting/IronIngot.cs` (Removed): Replaced by the icons in `items_atlas.png`.
+- `MainGame/ControlsDisplay.cs` (Modified): Added a case for opening the assembler menu.
+- `MainGame/GameData.cs` (Modified):
+  - Added a list of `Buildings` (new games start with a crafting bench and an assembler).
+  - Added `InteractingBuilding`, the building the player is currently in range of.
+  - Now saves and loads `Buildings`.
+- `MainGame/GameScreen.cs` (Modified):
+  - Added `LoadBuildings`, which creates the `CraftingBench` and `Assembler` components and their hitboxes from `GameData.Buildings`.
+  - Now has a `ProcessHandler` in its components list.
+  - Now takes a single `onOpenMenu` callback with the machine to open.
+- `MainGame/InputHandler.cs` (Modified): Now has functionality for taking player input for opening the assembler menu.
+- `MainGame/ProcessHandler.cs` (Added): Updates the crafting progress of every `MachineBuilding` so machines keep crafting while their menu is closed.
+- `ScreenManager.cs` (Modified):
+  - Now has an `AssemblerScreen` and `WinScreen`, and functionality to navigate to and from them.
+  - Added `HandleOpenMenu` and `CloseMenu` to open and close any machine menu.
+  - Now loads the buildings when a game is started.
+  - The pause menu can no longer be opened from the title screen.
+- `Title/TitleScreen.cs` (Modified): Added `UpdateButtonsWithContinue` so the "Continue" and "Restart" buttons are shown after exiting a game to the menu.
+- `WinScreen/WinDisplay.cs` (Added): Displays the "You Win!" panel.
+- `WinScreen/WinHandler.cs` (Added): Tracks whether the player has reached 50 Smart Plates and toggles between showing the progress bar and the win display.
+- `WinScreen/WinProgressBar.cs` (Added): A progress bar at the top of the screen showing the number of Smart Plates out of 50.
+- `WinScreen/WinScreen.cs` (Added): Contains the `WinProgressBar`, `WinDisplay`, `WinHandler`, and a `ButtonGroup` to continue, restart, or exit.
+
+#### Particle Classes
+
+- `ParticleSystem.cs` (Modified): Removed unneeded particle initialization in the constructor.
+
+### UI Modifications
+
+#### Title Screen
+
+- After exiting a game to the menu, the buttons now update to show "Continue" and "Restart".
+
+#### Game Screen
+
+- The window is now 1280x720 and the map is larger (80x45 tiles). The iron ore deposit has been moved to the top left.
+- There is now an assembler's interaction (blue) and collision (red) hitboxes. Overlapping the interaction hitbox will allow the player to press `E` to open the assembler menu.
+- There is now a progress bar at the top of the screen tracking Smart Plates toward the goal of 50.
+
+#### Crafting Screen
+
+- The crafting menu now has the following below. Pressing `Esc` will exit the crafting menu.
+  - A list of the crafting bench's recipes on the left. Clicking a recipe selects it.
+  - A display of the selected recipe in the center, showing the ingredients (available / required), results, and a progress bar.
+  - A "Relevant Items" display on the right, showing the items in the player's inventory used by the recipe.
+  - The button to craft below the display.
+
+#### Assembler Screen
+
+- There is now an assembler menu with the same layout as the crafting menu (without the craft button). Pressing `Esc` will exit the assembler menu.
+  - Left Clicking an item under "Relevant Items" moves all of it into the assembler. Right Clicking moves one.
+  - Left Clicking a result moves all of it into the player's inventory. Right Clicking moves one.
+  - The assembler crafts automatically while it has enough ingredients.
+
+#### Win Screen
+
+- Once the player has 50 Smart Plates, the progress bar is replaced by a "You Win!" panel with the following buttons:
+  - Continue: closes the panel and continues the current game.
+  - Restart: starts a new game.
+  - Exit to Menu: returns to the title screen.
+  - Exit to Desktop: exits the game.
+
+---
+
 ## 0.6.0 (Game Project 5)
 
 ### Classes Modified / Added / Removed
 
-- `CollisionHandler.cs` (Modified):
-- `Data.cs` (Added):
+- `CollisionHandler.cs` (Modified): Added `CheckCollisions` and `CheckObjectCollisions` so characters collide with object hitboxes (such as the crafting bench) in addition to the screen edges.
+- `Data.cs` (Added): Holds the game's `Item`, `Machine`, and `Recipe` definitions and provides methods to look them up.
 - `MusicPlayer.cs` (Modified):
+  - Added a `setMusicPlayerStateDelegate` for setting the music player's state.
+  - Pressing `F10` now stops the music.
 
 #### Components
 
