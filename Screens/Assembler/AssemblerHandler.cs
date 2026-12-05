@@ -20,7 +20,7 @@ public class AssemblerHandler : GameComponent
     public void SetSelectedRecipe(int recipeIndex)
     {
         MachineBuilding machine = _getMachine();
-        if (machine != null) machine.Recipe = _recipes[recipeIndex];
+        if (machine != null) machine.RecipeId = _recipes[recipeIndex].Id;
     }
 
     public int GetSelectedRecipeIndex()
@@ -30,46 +30,41 @@ public class AssemblerHandler : GameComponent
         return _recipes.FindIndex(r => r.Id == machine.Recipe.Id);
     }
 
-    public (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfo()
+    public (string pluralRecipeName, List<Recipe.Item> inputItems, List<Recipe.Item> outputItems, float progress) GetCraftingInfo()
     {
         MachineBuilding machine = _getMachine();
         if (machine == null) return ("", [], [], 0f);
         return (machine.Recipe.Plural, machine.Input, machine.Output, machine.Progress);
     }
 
-    public void MoveItems(string itemId, string howMany)
+    public void MoveItems(string itemId, bool toMachine, string howMany)
     {
         MachineBuilding machine = _getMachine();
-        if (machine == null) return;
+        if (machine == null) throw new InvalidOperationException("Machine is null. Ensure that the machine is properly initialized before calling MoveItems.");
 
-        if (!GameData.PlayerInventory.ContainsKey(itemId)) return;
+        var itemInMachine = toMachine
+            ? machine.Input.Find(item => item.Id == itemId)
+            : machine.Output.Find(item => item.Id == itemId) ?? machine.Input.Find(item => item.Id == itemId);
+        if (itemInMachine == null) return;
 
-        int amountInInventory = GameData.PlayerInventory[itemId];
-        if (amountInInventory <= 0) return;
-
-        if (howMany == "all")
+        if (toMachine)
         {
-            GameData.PlayerInventory[itemId] = 0;
-            foreach (var item in machine.Input)
-            {
-                if (item.Id == itemId)
-                {
-                    item.QuantityAvailable += amountInInventory;
-                    break;
-                }
-            }
+            if (!GameData.PlayerInventory.ContainsKey(itemId)) throw new InvalidOperationException($"Item ID '{itemId}' does not exist in the player's inventory.");
+
+            int amountInInventory = GameData.PlayerInventory[itemId];
+            if (amountInInventory <= 0) throw new InvalidOperationException($"No items of ID '{itemId}' are available in the player's inventory to move.");
+
+            GameData.PlayerInventory[itemId] = howMany == "all" ? 0 : GameData.PlayerInventory[itemId] - 1;
+            itemInMachine.QuantityAvailable = howMany == "all" ? itemInMachine.QuantityAvailable + amountInInventory : itemInMachine.QuantityAvailable + 1;
         }
-        else if (howMany == "one")
+        else
         {
-            GameData.PlayerInventory[itemId] -= 1;
-            foreach (var item in machine.Input)
-            {
-                if (item.Id == itemId)
-                {
-                    item.QuantityAvailable += 1;
-                    break;
-                }
-            }
+            int amountInMachine = itemInMachine.QuantityAvailable;
+            if (itemInMachine.QuantityAvailable <= 0) return;
+            if (!GameData.PlayerInventory.ContainsKey(itemId)) GameData.PlayerInventory[itemId] = 0;
+
+            GameData.PlayerInventory[itemId] = howMany == "all" ? GameData.PlayerInventory[itemId] + amountInMachine : GameData.PlayerInventory[itemId] + 1;
+            itemInMachine.QuantityAvailable = howMany == "all" ? 0 : itemInMachine.QuantityAvailable - 1;
         }
     }
 

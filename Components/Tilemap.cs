@@ -57,6 +57,8 @@ public class Tilemap: DrawableGameComponent
     /// <param name="gameTime"></param>
     public override void Update(GameTime gameTime)
     {
+        GameData.InteractingBuilding = null;
+
         for (int y = 0; y < _mapSize.Y; y++)
         {
             for (int x = 0; x < _mapSize.X; x++)

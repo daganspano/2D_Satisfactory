@@ -6,8 +6,8 @@
 
 Refer to [CraftingBench.cs](Components\Machines\CraftingBench.cs), [ScreenManager.cs](Screens\ScreenManager.cs), [ScreenState.cs](Screens\ScreenState.cs), and [Screen.cs](Screens\Screen.cs).
 
-- Create an `Assembler` component similar to the [`CraftingBench`](Components\Machines\CraftingBench.cs) (does not need power until functionality for it is added).
-- Add an assembler to [`GameScreen`](Screens\MainGame\GameScreen.cs) (temporary until building functionality is added).
+- Create functionality to move items to and from the `Assembler`.
+- Add header with the machine type in the menu.
 - Create crafting bench and assembler sprites.
 
 ---

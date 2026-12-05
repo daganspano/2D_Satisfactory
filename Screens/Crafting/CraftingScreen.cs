@@ -39,5 +39,5 @@ public class CraftingScreen : MachineScreen
 
     protected override DrawableGameComponent GetBottomDisplay() => new CraftButton(_game, _toggleCrafting);
 
-    protected override MoveItemsDelegate GetMoveItems() => (_, _) => {};
+    protected override MoveItemsDelegate GetMoveItems() => (_, _, _) => {};
 }

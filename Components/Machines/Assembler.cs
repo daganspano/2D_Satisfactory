@@ -11,19 +11,22 @@ public class Assembler : DrawableGameComponent
     private Texture2D _pixel;
     private Rectangle _hitBox;
     private Rectangle _interactionBounds;
+    private MachineBuilding _building;
 
     public Rectangle HitBox => _hitBox;
 
-    public Assembler(Game game, Point tileLocation, string orientation) : base(game)
+    public Assembler(Game game, MachineBuilding building) : base(game)
     {
-        if (orientation != "horizontal" && orientation != "vertical")
+        if (building.Orientation != "horizontal" && building.Orientation != "vertical")
         {
             throw new ArgumentException("Orientation must be either 'horizontal' or 'vertical'.");
         }
 
+        _building = building;
+
         // Set the hitbox
         int tileSize = 16;
-        Point location = tileLocation * tileSize;
+        Point location = building.Location * tileSize;
         Point size = new Point(4, 4) * tileSize;
         _hitBox = new Rectangle(location, size);
 
@@ -42,8 +45,10 @@ public class Assembler : DrawableGameComponent
 
     public override void Update(GameTime gameTime)
     {
-        if (GameData.PlayerHitBox.Intersects(_interactionBounds))
-            GameData.PlayerInteraction = "openAssemblerMenu";
+        if (!GameData.PlayerHitBox.Intersects(_interactionBounds)) return;
+
+        GameData.InteractingBuilding = _building;
+        GameData.PlayerInteraction = "openAssemblerMenu";
     }
 
     public override void Draw(GameTime gameTime)

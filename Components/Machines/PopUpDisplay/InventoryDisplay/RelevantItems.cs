@@ -23,7 +23,7 @@ public class RelevantItems : DrawableGameComponent
     private float _labelScale;
 
     // Item properties
-    private List<Item> _items;
+    private List<Recipe.Item> _items;
     private List<DrawableItem> _itemComponents;
     private Point _startingLocation;
     private int _width;
@@ -108,7 +108,7 @@ public class RelevantItems : DrawableGameComponent
                 isVisible,
                 itemComponentLocation, 
                 itemSize, 
-                iconIndex: _items[i].IconIndex, 
+                iconIndex: Data.GetItem(_items[i].Id).IconIndex, 
                 numberOfItem: hasItemKey ? GameData.PlayerInventory[_items[i].Id] : 0,
                 numberRequired: null
             );
@@ -130,7 +130,7 @@ public class RelevantItems : DrawableGameComponent
     private void UpdateItems()
     {
         var (_, inputItems, outputItems, _) = _getCraftingInfo();
-        List<Item> items = [ .. inputItems, .. outputItems ];
+        List<Recipe.Item> items = [ .. inputItems, .. outputItems ];
         if (!items.SequenceEqual(_items))
         {
             SetItems();
@@ -149,14 +149,16 @@ public class RelevantItems : DrawableGameComponent
 
         for (int i = 0; i < _itemComponents.Count; i++)
         {
-            bool hasItemKey = GameData.PlayerInventory.ContainsKey(items[i].Id);
+            bool hasItemKey = GameData.PlayerInventory.ContainsKey(_items[i].Id);
             bool isVisible = hasItemKey && GameData.PlayerInventory[_items[i].Id] > 0;
             bool isHovered = isVisible && new Rectangle(itemComponentLocation, new Point(itemSize, itemSize)).Contains(mouseState.Position);
 
             if (isHovered)
             {
-                if (mouseState.LeftButton == ButtonState.Pressed && previousMouseState.LeftButton != ButtonState.Pressed) _moveItems(items[i].Id, "all");
-                else if (mouseState.RightButton == ButtonState.Pressed && previousMouseState.RightButton != ButtonState.Pressed) _moveItems(items[i].Id, "one");
+                if (mouseState.LeftButton == ButtonState.Pressed && previousMouseState.LeftButton != ButtonState.Pressed) 
+                    _moveItems(_items[i].Id, toMachine: true, howMany: "all");
+                else if (mouseState.RightButton == ButtonState.Pressed && previousMouseState.RightButton != ButtonState.Pressed) 
+                    _moveItems(_items[i].Id, toMachine: true, howMany: "one");
             }
 
             _itemComponents[i].Update(

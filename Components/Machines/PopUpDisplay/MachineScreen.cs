@@ -8,9 +8,9 @@ namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 
 public delegate void SetSelectedRecipeDelegate(int recipeIndex);
 public delegate int GetSelectedRecipeIndexDelegate();
-public delegate (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfoDelegate();
+public delegate (string pluralRecipeName, List<Recipe.Item> inputItems, List<Recipe.Item> outputItems, float progress) GetCraftingInfoDelegate();
 
-public delegate void MoveItemsDelegate(string itemId, string howMany);
+public delegate void MoveItemsDelegate(string itemId, bool toMachine, string howMany);
 
 public abstract class MachineScreen : Screen
 {
@@ -106,7 +106,7 @@ public abstract class MachineScreen : Screen
         Background background = new(_game, _backgroundBounds, Color.Black * 0.4f);
 
         // Initialize Craft Display
-        CraftDisplay craftDisplay = new(_game, getCraftingInfo: GetGetCraftingInfo());
+        CraftDisplay craftDisplay = new(_game, getCraftingInfo: GetGetCraftingInfo(), moveItems: GetMoveItems());
 
         // Initialize Bottom Display
         DrawableGameComponent bottomDisplay = GetBottomDisplay();

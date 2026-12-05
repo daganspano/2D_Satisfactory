@@ -71,14 +71,14 @@ public abstract class ParticleSystem : DrawableGameComponent
     /// <param name="maxParticles">The maximum number of particles this system can handle</param>
     public ParticleSystem(Game game, int maxParticles) : base(game) 
     {
-        // Create our particles
+        // Create our particles.
         particles = new Particle[maxParticles];
         freeParticles = new Queue<int>(maxParticles);
         for (int i = 0; i < particles.Length; i++)
         {
-            particles[i].Initialize(Vector2.Zero);
             freeParticles.Enqueue(i);
         }
+        
         // Run the InitializeConstants hook
         InitializeConstants();
     }

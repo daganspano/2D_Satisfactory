@@ -2,88 +2,56 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 626,
-    "Y": 113
+    "X": 654,
+    "Y": 143
   },
-  "PlayerDirection": 2,
+  "PlayerDirection": 3,
   "PlayerInventory": {
     "ironOre": 0,
     "ironIngot": 0,
-    "ironPlate": 14,
     "ironRod": 0,
     "screws": 0,
-    "smartPlate": 53
+    "ironPlate": 6,
+    "reinforcedIronPlate": 1
   },
-  "Buildings": {
-    "7dd33412-b943-4c00-86dc-1b4c8fcd775d": {
-      "Id": "f95a9c24-8d5d-48e2-86e4-5bd08a7757ea",
+  "Buildings": [
+    {
+      "Id": "84f53456-3228-48db-8d2c-7c0c205482e6",
       "Location": {
-        "X": 0,
-        "Y": 0
+        "X": 30,
+        "Y": 15
       },
       "Orientation": "vertical"
     },
-    "2ff2bed6-1b4e-40cb-81cb-2e420571da14": {
+    {
       "$type": "machine",
-      "Recipe": {
-        "Id": "rotor_assembler",
-        "Name": "Rotor",
-        "Plural": "Rotors",
-        "MachineId": "assembler",
-        "Input": [
-          {
-            "Id": "ironRod",
-            "QuantityRequired": 5
-          },
-          {
-            "Id": "screws",
-            "QuantityRequired": 25
-          }
-        ],
-        "Output": [
-          {
-            "Id": "rotor",
-            "QuantityRequired": 1
-          }
-        ],
-        "Hits": null,
-        "Time": 15
-      },
+      "RecipeId": "rotor_assembler",
       "Input": [
         {
           "Id": "ironRod",
-          "Name": "Iron Rod",
-          "Plural": "Iron Rods",
-          "IconIndex": 3,
           "QuantityRequired": 5,
           "QuantityAvailable": 5
         },
         {
           "Id": "screws",
-          "Name": "Screws",
-          "Plural": "Screws",
-          "IconIndex": 4,
           "QuantityRequired": 25,
-          "QuantityAvailable": 62
+          "QuantityAvailable": 75
         }
       ],
       "Output": [
         {
           "Id": "rotor",
-          "Name": "Rotor",
-          "Plural": "Rotors",
-          "IconIndex": 6,
           "QuantityRequired": 1,
-          "QuantityAvailable": 21
+          "QuantityAvailable": 1
         }
       ],
-      "TimeCompleted": 7.9499974,
-      "Id": "d84c1cd9-477b-4adc-899d-317311a87ac8",
+      "TimeCompleted": 13.74991,
+      "Id": "6985edb8-ea1b-49df-af1c-64c91ebe08dc",
       "Location": {
-        "X": 0,
-        "Y": 0
+        "X": 40,
+        "Y": 5
       },
       "Orientation": "horizontal"
     }
-  }
+  ]
 }

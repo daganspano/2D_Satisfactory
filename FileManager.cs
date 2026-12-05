@@ -41,7 +41,7 @@ public struct SaveData
     /// <summary>
     /// The list of buildings present in the game world, represented as a list of Building structures.
     /// </summary>
-    public Dictionary<string, Building> Buildings { get; }
+    public List<Building> Buildings { get; }
 
     // Structs always have a parameterless constructor, which System.Text.Json prefers unless told otherwise.
     [JsonConstructor]
@@ -51,7 +51,7 @@ public struct SaveData
         Point playerPosition,
         DirectionFrame playerDirection,
         Dictionary<string, int> playerInventory,
-        Dictionary<string, Building> buildings
+        List<Building> buildings
     )
     {
         Character = character;

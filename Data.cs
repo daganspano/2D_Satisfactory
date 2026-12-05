@@ -1,5 +1,9 @@
+using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
+using System.Data.Common;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 #nullable enable
@@ -33,6 +37,17 @@ public class Item
         QuantityRequired = quantityRequired;
         QuantityAvailable = quantityAvailable;
     }
+
+    public Item(Recipe.Item recipeItem)
+    {
+        var item = Data.GetItem(recipeItem.Id);
+        Id = recipeItem.Id;
+        Name = item.Name;
+        Plural = item.Plural;
+        IconIndex = item.IconIndex;
+        QuantityRequired = recipeItem.QuantityRequired;
+        QuantityAvailable = 0;
+    }
 }
 
 // Without this, a MachineBuilding stored as a Building is saved and loaded as a plain Building.
@@ -51,77 +66,105 @@ public class Building
     }
 }
 
+#endregion
+
+#region Machine Building
+
 public class MachineBuilding : Building
 {
-    private Recipe _recipe;
     [JsonInclude, JsonPropertyName("TimeCompleted")]
     private float _timeCompleted;
-    public Recipe Recipe
+
+    private string _recipeId;
+
+    [JsonInclude, JsonPropertyName("Input")]
+    private List<Recipe.Item> _input;
+    
+    [JsonInclude, JsonPropertyName("Output")]
+    private List<Recipe.Item> _output;
+    
+    public string RecipeId
     {
-        get => _recipe;
+        get => _recipeId;
         set
         {
-            if (_recipe.Id == value.Id) return;
-            _recipe = value;
-            Input = CreateItems(value.Input);
-            Output = CreateItems(value.Output);
+            if (_recipeId == value) return;
+            _recipeId = value;
+            SetItems();
             _timeCompleted = 0;
-        } 
+        }
     }
-    // JsonInclude lets the deserializer use the private setters, so saved quantities are restored.
-    [JsonInclude]
-    public List<Item> Input { get; private set; }
-    [JsonInclude]
-    public List<Item> Output { get; private set; }
+
+    [JsonIgnore]
+    public Recipe Recipe => Data.GetRecipe(_recipeId);
+
+    [JsonIgnore]
+    public List<Recipe.Item> Input => _input;
+
+    [JsonIgnore]
+    public List<Recipe.Item> Output => _output;
+
     [JsonIgnore]
     public float Progress => _timeCompleted / Recipe.Time ?? 0;
 
-    public MachineBuilding(string id, Point location, Recipe recipe, string? orientation = null)
+    public MachineBuilding(string id, Point location, string recipeId, string? orientation = null)
         : base(id, location, orientation)
     {
-        // Use the current recipe definition so saves written with older recipe data stay valid.
-        _recipe = Data.GetRecipe(recipe.Id) ?? recipe;
         _timeCompleted = 0;
-        Input = CreateItems(_recipe.Input);
-        Output = CreateItems(_recipe.Output);
+        _recipeId = recipeId;
+        _input = new List<Recipe.Item>();
+        _output = new List<Recipe.Item>();
+        SetItems();
     }
-
-    // Copies are required: Data.GetItem returns shared instances.
-    private static List<Item> CreateItems(List<Recipe.Item> recipeItems) => recipeItems.ConvertAll(i =>
-    {
-        var item = Data.GetItem(i.Id);
-        return new Item(item.Id, item.Name, item.Plural, item.IconIndex, i.QuantityRequired);
-    });
 
     public void UpdateProgress(float deltaTime)
     {
-        bool canProcess = true;
-        foreach (var item in Input)
-        {
-            if (!item.QuantityAvailable.HasValue || item.QuantityAvailable < item.QuantityRequired)
-            {
-                canProcess = false;
-                break;
-            }
-        }
-        if (!canProcess)
+        float recipeTime = Recipe.Time ?? 0;
+        if (recipeTime <= 0) throw new InvalidOperationException($"Recipe '{Recipe.Id}' has an invalid time value of {recipeTime}. Ensure that the recipe is properly defined with a valid time.");
+
+        if (_input.Any(item => item.QuantityAvailable < item.QuantityRequired))
         {
             _timeCompleted = 0;
             return;
         }
+
         _timeCompleted += deltaTime;
 
-        if (_timeCompleted >= Recipe.Time)
+        if (_timeCompleted >= recipeTime)
         {
-            _timeCompleted -= Recipe.Time ?? 0;
-            Output.ForEach(item =>
+            _timeCompleted -= recipeTime;
+            _input.ForEach(item => item.QuantityAvailable -= item.QuantityRequired);
+            _output.ForEach(item => item.QuantityAvailable += item.QuantityRequired);
+        }
+    }
+
+    private void SetItems()
+    {
+        // Move any available input and output items back to the player's inventory before resetting the lists.
+        MoveItemsToInventory(_input);
+        MoveItemsToInventory(_output);
+
+        _input = Recipe.Input.Select(i => new Recipe.Item(i.Id, i.QuantityRequired, i.QuantityAvailable)).ToList();
+        _output = Recipe.Output.Select(i => new Recipe.Item(i.Id, i.QuantityRequired, i.QuantityAvailable)).ToList();
+    }
+
+    private void MoveItemsToInventory(List<Recipe.Item> items)
+    {
+        foreach (var item in items)
+        {
+            if (item.QuantityAvailable > 0)
             {
-                if (!item.QuantityAvailable.HasValue) item.QuantityAvailable = 0;
-                item.QuantityAvailable += item.QuantityRequired;
-            });
+                if (!GameData.PlayerInventory.ContainsKey(item.Id)) GameData.PlayerInventory[item.Id] = 0;
+                GameData.PlayerInventory[item.Id] += item.QuantityAvailable;
+                item.QuantityAvailable = 0;
+            }
         }
     }
 }
+
+#endregion
+
+#region More Types
 
 public class Machine
 {
@@ -143,12 +186,19 @@ public class Recipe
     {
         public string Id { get; }
         public int QuantityRequired { get; }
+        public int QuantityAvailable { get; set; }
 
-        public Item(string id, int quantityRequired)
+        public Item(string id, int quantityRequired, int? quantityAvailable)
         {
             Id = id;
             QuantityRequired = quantityRequired;
+            QuantityAvailable = quantityAvailable ?? 0;
         }
+
+        // Parameter types must match property types exactly for JSON deserialization.
+        [JsonConstructor]
+        public Item(string id, int quantityRequired, int quantityAvailable)
+            : this(id, quantityRequired, (int?)quantityAvailable) { }
     }
 
     public string Id { get; }
@@ -210,7 +260,7 @@ public static class Data
         new Machine("portableMiner", "Portable Miner", "portable_miner_icon.png"),
         new Machine("miner", "Miner", "miner_icon.png"),
         new Machine("smelter", "Smelter", "smelter_icon.png"),
-        new Machine("conclassor", "Constructor", "constructor_icon.png"),
+        new Machine("constructor", "Constructor", "constructor_icon.png"),
         new Machine("assembler", "Assembler", "assembler_icon.png"),
     ];
     
@@ -226,7 +276,7 @@ public static class Data
             "Iron Ore",
             "",
             new List<Recipe.Item>(),
-            new List<Recipe.Item> { new Recipe.Item("ironOre", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironOre", 1, null) },
             3
         ),
         new Recipe(
@@ -235,7 +285,7 @@ public static class Data
             "Iron Ore",
             "portableMiner",
             new List<Recipe.Item>(),
-            new List<Recipe.Item> { new Recipe.Item("ironOre", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironOre", 1, null) },
             null,
             1.5f
         ),
@@ -245,7 +295,7 @@ public static class Data
             "Iron Ore",
             "miner",
             new List<Recipe.Item>(),
-            new List<Recipe.Item> { new Recipe.Item("ironOre", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironOre", 1, null) },
             null,
             1
         ),
@@ -254,8 +304,8 @@ public static class Data
             "Iron Ingot",
             "Iron Ingots",
             "bench",
-            new List<Recipe.Item> { new Recipe.Item("ironOre", 1) },
-            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironOre", 1, null) },
+            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1, null) },
             3
         ),
         new Recipe(
@@ -263,8 +313,8 @@ public static class Data
             "Iron Ingot",
             "Iron Ingots",
             "smelter",
-            new List<Recipe.Item> { new Recipe.Item("ironOre", 1) },
-            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironOre", 1, null) },
+            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1, null) },
             null,
             2
         ),
@@ -273,8 +323,8 @@ public static class Data
             "Iron Plate",
             "Iron Plates",
             "bench",
-            new List<Recipe.Item> { new Recipe.Item("ironIngot", 3) },
-            new List<Recipe.Item> { new Recipe.Item("ironPlate", 2) },
+            new List<Recipe.Item> { new Recipe.Item("ironIngot", 3, null) },
+            new List<Recipe.Item> { new Recipe.Item("ironPlate", 2, null) },
             3
         ),
         new Recipe(
@@ -282,8 +332,8 @@ public static class Data
             "Iron Plate",
             "Iron Plates",
             "constructor",
-            new List<Recipe.Item> { new Recipe.Item("ironIngot", 3) },
-            new List<Recipe.Item> { new Recipe.Item("ironPlate", 2) },
+            new List<Recipe.Item> { new Recipe.Item("ironIngot", 3, null) },
+            new List<Recipe.Item> { new Recipe.Item("ironPlate", 2, null) },
             null,
             6
         ),
@@ -292,8 +342,8 @@ public static class Data
             "Iron Rod",
             "Iron Rods",
             "bench",
-            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1) },
-            new List<Recipe.Item> { new Recipe.Item("ironRod", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1, null) },
+            new List<Recipe.Item> { new Recipe.Item("ironRod", 1, null) },
             1
         ),
         new Recipe(
@@ -301,8 +351,8 @@ public static class Data
             "Iron Rod",
             "Iron Rods",
             "constructor",
-            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1) },
-            new List<Recipe.Item> { new Recipe.Item("ironRod", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironIngot", 1, null) },
+            new List<Recipe.Item> { new Recipe.Item("ironRod", 1, null) },
             null,
             4
         ),
@@ -311,8 +361,8 @@ public static class Data
             "Screws",
             "Screws",
             "bench",
-            new List<Recipe.Item> { new Recipe.Item("ironRod", 1) },
-            new List<Recipe.Item> { new Recipe.Item("screws", 4) },
+            new List<Recipe.Item> { new Recipe.Item("ironRod", 1, null) },
+            new List<Recipe.Item> { new Recipe.Item("screws", 4, null) },
             3
         ),
         new Recipe(
@@ -320,8 +370,8 @@ public static class Data
             "Screws",
             "Screws",
             "constructor",
-            new List<Recipe.Item> { new Recipe.Item("ironRod", 1) },
-            new List<Recipe.Item> { new Recipe.Item("screws", 4) },
+            new List<Recipe.Item> { new Recipe.Item("ironRod", 1, null) },
+            new List<Recipe.Item> { new Recipe.Item("screws", 4, null) },
             null,
             6
         ),
@@ -330,8 +380,8 @@ public static class Data
             "Reinforced Iron Plate",
             "Reinforced Iron Plates",
             "bench",
-            new List<Recipe.Item> { new Recipe.Item("ironPlate", 6), new Recipe.Item("screws", 12) },
-            new List<Recipe.Item> { new Recipe.Item("reinforcedIronPlate", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironPlate", 6, null), new Recipe.Item("screws", 12, null) },
+            new List<Recipe.Item> { new Recipe.Item("reinforcedIronPlate", 1, null) },
             6
         ),
         new Recipe(
@@ -339,8 +389,8 @@ public static class Data
             "Reinforced Iron Plate",
             "Reinforced Iron Plates",
             "assembler",
-            new List<Recipe.Item> { new Recipe.Item("ironPlate", 6), new Recipe.Item("screws", 12) },
-            new List<Recipe.Item> { new Recipe.Item("reinforcedIronPlate", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironPlate", 6, null), new Recipe.Item("screws", 12, null) },
+            new List<Recipe.Item> { new Recipe.Item("reinforcedIronPlate", 1, null) },
             null,
             12
         ),
@@ -349,8 +399,8 @@ public static class Data
             "Rotor",
             "Rotors",
             "bench",
-            new List<Recipe.Item> { new Recipe.Item("ironRod", 5), new Recipe.Item("screws", 25) },
-            new List<Recipe.Item> { new Recipe.Item("rotor", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironRod", 5, null), new Recipe.Item("screws", 25, null) },
+            new List<Recipe.Item> { new Recipe.Item("rotor", 1, null) },
             6
         ),
         new Recipe(
@@ -358,8 +408,8 @@ public static class Data
             "Rotor",
             "Rotors",
             "assembler",
-            new List<Recipe.Item> { new Recipe.Item("ironRod", 5), new Recipe.Item("screws", 25) },
-            new List<Recipe.Item> { new Recipe.Item("rotor", 1) },
+            new List<Recipe.Item> { new Recipe.Item("ironRod", 5, null), new Recipe.Item("screws", 25, null) },
+            new List<Recipe.Item> { new Recipe.Item("rotor", 1, null) },
             null,
             15
         ),
@@ -368,8 +418,8 @@ public static class Data
             "Smart Plating",
             "Smart Plating",
             "assembler",
-            new List<Recipe.Item> { new Recipe.Item("reinforcedIronPlate", 2), new Recipe.Item("rotor", 2) },
-            new List<Recipe.Item> { new Recipe.Item("smartPlate", 2) },
+            new List<Recipe.Item> { new Recipe.Item("reinforcedIronPlate", 2, null), new Recipe.Item("rotor", 2, null) },
+            new List<Recipe.Item> { new Recipe.Item("smartPlate", 2, null) },
             null,
             30
         ),

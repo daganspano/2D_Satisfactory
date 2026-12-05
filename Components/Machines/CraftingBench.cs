@@ -14,6 +14,7 @@ public class CraftingBench : DrawableGameComponent
     private Texture2D _pixel;
     private Rectangle _hitBox;
     private Rectangle _interactionBounds;
+    private Building _building;
 
     /// <summary>
     /// Gets the hit box of the crafting bench, which defines the area it occupies in the game world. This property is used for collision detection and interaction with the player character.
@@ -21,21 +22,23 @@ public class CraftingBench : DrawableGameComponent
     public Rectangle HitBox => _hitBox;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="CraftingBench"/> class with the specified game, location, and orientation. The constructor sets up the hit box and interaction bounds based on the provided parameters, ensuring that the crafting bench is correctly positioned and oriented in the game world.
+    /// Initializes a new instance of the <see cref="CraftingBench"/> class from the given building data. The constructor sets up the hit box and interaction bounds based on the building's tile location and orientation.
     /// </summary>
     /// <param name="game">The game instance that this crafting bench belongs to.</param>
-    /// <param name="location">The location of the crafting bench in the game world, specified as a point.</param>
-    /// <param name="orientation">The orientation of the crafting bench, either "horizontal" or "vertical".</param>
+    /// <param name="building">The building data, providing the tile location and orientation ("horizontal" or "vertical").</param>
     /// <exception cref="ArgumentException">Thrown if the orientation is not "horizontal" or "vertical".</exception>
-    public CraftingBench(Game game, Point location, string orientation) : base(game)
+    public CraftingBench(Game game, Building building) : base(game)
     {
+        string orientation = building.Orientation;
         if (orientation != "horizontal" && orientation != "vertical")
         {
             throw new ArgumentException("Orientation must be either 'horizontal' or 'vertical'.");
         }
 
-        int x = location.X * 16;
-        int y = location.Y * 16;
+        _building = building;
+
+        int x = building.Location.X * 16;
+        int y = building.Location.Y * 16;
         int width = orientation == "horizontal" ? 48 : 32;
         int height = orientation == "horizontal" ? 32 : 48;
 
@@ -60,7 +63,10 @@ public class CraftingBench : DrawableGameComponent
     public override void Update(GameTime gameTime)
     {
         if (GameData.PlayerHitBox.Intersects(_interactionBounds))
+        {
+            GameData.InteractingBuilding = _building;
             GameData.PlayerInteraction = "openCraftingMenu";
+        }
     }
 
     /// <summary>

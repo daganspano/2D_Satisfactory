@@ -14,8 +14,8 @@ public class CraftHandler : GameComponent
 
     private List<Recipe> _recipes;
     private Recipe _selectedRecipe;
-    private List<Item> _inputItems;
-    private List<Item> _outputItems;
+    private List<Recipe.Item> _inputItems;
+    private List<Recipe.Item> _outputItems;
     private bool _isCrafting;
     private int _hitsCompleted;
     private double _hitTimer;
@@ -42,8 +42,8 @@ public class CraftHandler : GameComponent
     {
         _recipes = Data.GetRecipesForMachine("bench");
         _selectedRecipe = _recipes[0];
-        _inputItems = new List<Item>();
-        _outputItems = new List<Item>();
+        _inputItems = new List<Recipe.Item>();
+        _outputItems = new List<Recipe.Item>();
         SetRecipeItems();
         _hitsCompleted = 0;
     }
@@ -70,6 +70,7 @@ public class CraftHandler : GameComponent
         }
         
         _hitsCompleted = 0;
+        _hitTimer = 0;
         _completeHoldTimer = 0;
     }
 
@@ -81,12 +82,13 @@ public class CraftHandler : GameComponent
         SetRecipeItems();
         _isCrafting = false;
         _hitsCompleted = 0;
+        _hitTimer = 0;
         _completeHoldTimer = 0;
     }
 
     public int GetSelectedRecipeIndex() => _recipes.IndexOf(_selectedRecipe);
 
-    public (string pluralRecipeName, List<Item> inputItems, List<Item> outputItems, float progress) GetCraftingInfo()
+    public (string pluralRecipeName, List<Recipe.Item> inputItems, List<Recipe.Item> outputItems, float progress) GetCraftingInfo()
     {
         float progress = _completeHoldTimer > 0 ? 1f : _hitsCompleted / (_selectedRecipe.Hits ?? 1f);
         return (_selectedRecipe.Plural, _inputItems, _outputItems, progress);
@@ -115,6 +117,7 @@ public class CraftHandler : GameComponent
             {
                 Console.WriteLine(ex.Message);
                 _isCrafting = false;
+                return;
             }
         
             _hitTimer += gameTime.ElapsedGameTime.TotalSeconds;
@@ -126,14 +129,13 @@ public class CraftHandler : GameComponent
 
                 if (_hitsCompleted >= (_selectedRecipe.Hits ?? 0))
                 {
-                    _hitsCompleted = 0;
-                    _completeHoldTimer = _completeHoldDuration;
-
                     // Remove input items from inventory
                     foreach (var inputItem in _selectedRecipe.Input)
                     {
                         if (!GameData.PlayerInventory.ContainsKey(inputItem.Id)) throw new InvalidOperationException($"Not enough {inputItem.Id} to craft {_selectedRecipe.Name}.");
                         GameData.PlayerInventory[inputItem.Id] -= inputItem.QuantityRequired;
+
+                        _inputItems.Find(item => item.Id == inputItem.Id).QuantityAvailable -= inputItem.QuantityRequired;
                     }
 
                     // Add output items to inventory
@@ -141,7 +143,12 @@ public class CraftHandler : GameComponent
                     {
                         if (!GameData.PlayerInventory.ContainsKey(outputItem.Id)) GameData.PlayerInventory[outputItem.Id] = 0;
                         GameData.PlayerInventory[outputItem.Id] += outputItem.QuantityRequired;
+
+                        _outputItems.Find(item => item.Id == outputItem.Id).QuantityAvailable += outputItem.QuantityRequired;
                     }
+                    
+                    _hitsCompleted = 0;
+                    _completeHoldTimer = _completeHoldDuration;
                 }
             }
         }
@@ -158,14 +165,11 @@ public class CraftHandler : GameComponent
         foreach (Recipe.Item recipeItem in _selectedRecipe.Input)
         {
             Item item = Data.GetItem(recipeItem.Id);
-            _inputItems.Add(new Item
+            _inputItems.Add(new Recipe.Item
             (
                 item.Id,
-                item.Name,
-                item.Plural,
-                item.IconIndex,
                 recipeItem.QuantityRequired,
-                GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
+                quantityAvailable: GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
             ));
         }
 
@@ -174,14 +178,11 @@ public class CraftHandler : GameComponent
         foreach (Recipe.Item recipeItem in _selectedRecipe.Output)
         {
             Item item = Data.GetItem(recipeItem.Id);
-            _outputItems.Add(new Item
+            _outputItems.Add(new Recipe.Item
             (
                 item.Id,
-                item.Name,
-                item.Plural,
-                item.IconIndex,
                 recipeItem.QuantityRequired,
-                GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
+                quantityAvailable: GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
             ));
         }
     }

@@ -6,7 +6,6 @@ using _2D_Satisfactory.Screens.AssemblerClasses;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace _2D_Satisfactory.Screens;
 
@@ -59,7 +58,7 @@ public class ScreenManager : DrawableGameComponent
             ) },
             { "AssemblerScreen", new AssemblerScreen(
                 game,
-                getMachine: () => GameData.Buildings?.Values.OfType<MachineBuilding>().LastOrDefault()
+                getMachine: () => GameData.InteractingBuilding as MachineBuilding
             ) },
             { "WinScreen", new WinScreen(
                 game, 
@@ -138,6 +137,8 @@ public class ScreenManager : DrawableGameComponent
         if (isNew) GameData.NewGame();
         else GameData.LoadGame();
 
+        (_screens["GameScreen"] as GameScreen).LoadBuildings();
+
         _screens["TitleScreen"].ScreenState = ScreenState.Inactive;
         _screens["GameScreen"].ScreenState = ScreenState.Active;
         _screens["WinScreen"].ScreenState = ScreenState.Active;
@@ -149,6 +150,8 @@ public class ScreenManager : DrawableGameComponent
     /// </summary>
     private void HandleTogglePause()
     {
+        if (_screens["TitleScreen"].ScreenState == ScreenState.Active) return;
+
         if (_screens["PauseScreen"].ScreenState == ScreenState.Inactive)
         {
             _screens["GameScreen"].ScreenState = ScreenState.Paused;

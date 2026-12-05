@@ -20,7 +20,12 @@ public static class GameData
 
     public static List<Rectangle> ObjectHitBoxes { get; set; } = new List<Rectangle>();
 
-    public static Dictionary<string, Building> Buildings { get; set; } = new Dictionary<string, Building>();
+    public static List<Building> Buildings { get; set; } = new List<Building>();
+
+    /// <summary>
+    /// The building the player is currently in range of, or null if none.
+    /// </summary>
+    public static Building InteractingBuilding { get; set; }
 
     #endregion
 
@@ -106,20 +111,21 @@ public static class GameData
         PlayerPosition = (0.5f * ScreenSize).ToPoint();
         PlayerDirection = DirectionFrame.Down;
         PlayerInventory = new Dictionary<string, int>();
-        Buildings = new Dictionary<string, Building>
+        Buildings = new List<Building>
         {
-            { 
-                Guid.NewGuid().ToString(), 
-                new Building(Guid.NewGuid().ToString(), Point.Zero, "vertical") },
-            { 
-                Guid.NewGuid().ToString(), new MachineBuilding(
-                    Guid.NewGuid().ToString(), 
-                    Point.Zero, 
-                    Data.GetRecipesForMachine("assembler")[0], 
-                    "horizontal"
-                )
-            }
+            new Building(
+                id: Guid.NewGuid().ToString(), 
+                location: new Point(30, 15), 
+                orientation: "vertical"
+            ),
+            new MachineBuilding(
+                id: Guid.NewGuid().ToString(), 
+                location: new Point(40, 5), 
+                recipeId: Data.GetRecipesForMachine("assembler")[0].Id, 
+                orientation: "horizontal"
+            )
         };
+        InteractingBuilding = null;
 
         SaveData defaultData = new SaveData(
             Character,
@@ -144,9 +150,9 @@ public static class GameData
         PlayerSpeed = saveData.PlayerSpeed;
         PlayerPosition = saveData.PlayerPosition;
         PlayerDirection = saveData.PlayerDirection;
-        // Saves written before a field existed deserialize it as null.
-        PlayerInventory = saveData.PlayerInventory ?? new Dictionary<string, int>();
-        Buildings = saveData.Buildings ?? new Dictionary<string, Building>();
+        PlayerInventory = saveData.PlayerInventory;
+        Buildings = saveData.Buildings;
+        InteractingBuilding = null;
     }
 
     /// <summary>

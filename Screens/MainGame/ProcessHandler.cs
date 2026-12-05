@@ -10,7 +10,7 @@ public class ProcessHandler : GameComponent
 
     public override void Update(GameTime gameTime)
     {
-        foreach (var building in GameData.Buildings.Values)
+        foreach (var building in GameData.Buildings)
         {
             if (!(building is MachineBuilding machineBuilding)) continue;
             machineBuilding.UpdateProgress((float)gameTime.ElapsedGameTime.TotalSeconds);
