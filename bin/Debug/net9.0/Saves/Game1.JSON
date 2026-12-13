@@ -2,17 +2,19 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 654,
-    "Y": 143
+    "X": 511,
+    "Y": 239
   },
-  "PlayerDirection": 3,
+  "PlayerDirection": 0,
   "PlayerInventory": {
     "ironOre": 0,
     "ironIngot": 0,
     "ironRod": 0,
     "screws": 0,
-    "ironPlate": 6,
-    "reinforcedIronPlate": 1
+    "ironPlate": 0,
+    "reinforcedIronPlate": 0,
+    "rotor": 0,
+    "smartPlate": 2
   },
   "Buildings": [
     {
@@ -25,27 +27,27 @@
     },
     {
       "$type": "machine",
-      "RecipeId": "rotor_assembler",
+      "RecipeId": "reinforcedIronPlate_assembler",
       "Input": [
         {
-          "Id": "ironRod",
-          "QuantityRequired": 5,
-          "QuantityAvailable": 5
+          "Id": "ironPlate",
+          "QuantityRequired": 6,
+          "QuantityAvailable": 20
         },
         {
           "Id": "screws",
-          "QuantityRequired": 25,
-          "QuantityAvailable": 75
+          "QuantityRequired": 12,
+          "QuantityAvailable": 38
         }
       ],
       "Output": [
         {
-          "Id": "rotor",
+          "Id": "reinforcedIronPlate",
           "QuantityRequired": 1,
-          "QuantityAvailable": 1
+          "QuantityAvailable": 0
         }
       ],
-      "TimeCompleted": 13.74991,
+      "TimeCompleted": 4.516673,
       "Id": "6985edb8-ea1b-49df-af1c-64c91ebe08dc",
       "Location": {
         "X": 40,

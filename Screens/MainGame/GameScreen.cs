@@ -72,4 +72,19 @@ public class GameScreen : Screen
             Components.Insert(_buildingComponents.Count, component);
         }
     }
+
+    public override void Update(GameTime gameTime)
+    {
+        if (ScreenState == ScreenState.Active) base.Update(gameTime);
+        else
+        {
+            foreach (var component in Components)
+            {
+                if (component is IUpdateable && component is not InputHandler)
+                {
+                    ((IUpdateable)component).Update(gameTime);
+                }
+            }
+        }
+    }
 }

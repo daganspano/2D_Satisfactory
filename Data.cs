@@ -107,6 +107,9 @@ public class MachineBuilding : Building
     [JsonIgnore]
     public float Progress => _timeCompleted / Recipe.Time ?? 0;
 
+    [JsonIgnore]
+    public bool IsProcessing => _input.All(item => item.QuantityAvailable >= item.QuantityRequired);
+
     public MachineBuilding(string id, Point location, string recipeId, string? orientation = null)
         : base(id, location, orientation)
     {

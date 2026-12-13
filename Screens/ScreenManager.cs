@@ -100,7 +100,7 @@ public class ScreenManager : DrawableGameComponent
 
         if (isEscDown && !_wasEscDown)
         {
-            if (_screens["GameScreen"].ScreenState == ScreenState.Paused && _screens["PauseScreen"].ScreenState == ScreenState.Inactive) CloseMenu();
+            if (_screens["GameScreen"].ScreenState == ScreenState.NoInput && _screens["PauseScreen"].ScreenState == ScreenState.Inactive) CloseMenu();
             else HandleTogglePause();
         }
 
@@ -108,7 +108,7 @@ public class ScreenManager : DrawableGameComponent
 
         foreach (var screen in _screens.Values)
         {
-            if (screen.ScreenState == ScreenState.Active) screen.Update(gameTime);
+            if (screen.ScreenState == ScreenState.Active || screen.ScreenState == ScreenState.NoInput) screen.Update(gameTime);
         }
     
         base.Update(gameTime);
@@ -183,29 +183,10 @@ public class ScreenManager : DrawableGameComponent
         _setMusicPlayerState(SongState.TitleScreen);
     }
 
-    /// <summary>
-    /// Toggles the crafting menu, switching between the GameScreen and CraftingScreen based on their current states. When the crafting menu is opened, the game is paused, and when it is closed, the game resumes.
-    /// </summary>
-    private void HandleToggleCraftingMenu()
-    {
-        if (_screens["CraftingScreen"].ScreenState == ScreenState.Inactive)
-        {
-            _screens["GameScreen"].ScreenState = ScreenState.Paused;
-            _screens["WinScreen"].ScreenState = ScreenState.Inactive;
-            _screens["CraftingScreen"].ScreenState = ScreenState.Active;
-        }
-        else
-        {
-            _screens["GameScreen"].ScreenState = ScreenState.Active;
-            _screens["WinScreen"].ScreenState = ScreenState.Active;
-            _screens["CraftingScreen"].ScreenState = ScreenState.Inactive;
-        }
-    }
-
     private void HandleOpenMenu(string machine)
     {
         // Pause the game and hide the win screen
-        _screens["GameScreen"].ScreenState = ScreenState.Paused;
+        _screens["GameScreen"].ScreenState = ScreenState.NoInput;
         _screens["WinScreen"].ScreenState = ScreenState.Inactive;
 
         // Open the screen for the specified machine

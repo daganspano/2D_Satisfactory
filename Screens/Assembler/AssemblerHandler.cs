@@ -67,9 +67,4 @@ public class AssemblerHandler : GameComponent
             itemInMachine.QuantityAvailable = howMany == "all" ? 0 : itemInMachine.QuantityAvailable - 1;
         }
     }
-
-    public override void Update(GameTime gameTime)
-    {
-        _getMachine()?.UpdateProgress((float)gameTime.ElapsedGameTime.TotalSeconds);
-    }
 }

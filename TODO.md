@@ -2,25 +2,9 @@
 
 ## Necessary
 
-### Machines
-
-Refer to [CraftingBench.cs](Components\Machines\CraftingBench.cs), [ScreenManager.cs](Screens\ScreenManager.cs), [ScreenState.cs](Screens\ScreenState.cs), and [Screen.cs](Screens\Screen.cs).
-
-- Create functionality to move items to and from the `Assembler`.
-- Add header with the machine type in the menu.
-- Create crafting bench and assembler sprites.
-
----
-
-## Optional
-
-### Improvements
-
----
-
 ### Clean-up
 
-Go through each file cleaning up the code to create a more organized view when making improvements.
+- Go through each file cleaning up the code to create a more organized view when making improvements.
 
 ### Controls
 
@@ -35,6 +19,18 @@ Refer to [InputHandler.cs](Screens\MainGame\InputHandler.cs), [ButtonGroup.cs](C
 
 - Add new controls.
 - Improve UI/UX (text background).
+
+---
+
+## Optional
+
+### Zooming
+
+- Add functionality to zoom into machine selected.
+
+### Improvements
+
+---
 
 ### [Inventory Display / Screen](Screens\MainGame\InventoryDisplay.cs)
 
@@ -59,6 +55,10 @@ Refer to [ScreenManager.cs](Screens\ScreenManager.cs), [ScreenState.cs](Screens\
 - Add new controls to [`ControlDisplay`](Screens\MainGame\ControlsDisplay.cs) if applicable.
 
 ### New Content
+
+### Zooming
+
+- Add functionality to scroll zoom.
 
 ---
 

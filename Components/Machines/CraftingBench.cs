@@ -11,10 +11,12 @@ namespace _2D_Satisfactory.Components.Machines;
 public class CraftingBench : DrawableGameComponent
 {
     private SpriteBatch _spriteBatch;
+    private Texture2D _atlas;
     private Texture2D _pixel;
     private Rectangle _hitBox;
     private Rectangle _interactionBounds;
     private Building _building;
+    private bool _isInInteractionRange;
 
     /// <summary>
     /// Gets the hit box of the crafting bench, which defines the area it occupies in the game world. This property is used for collision detection and interaction with the player character.
@@ -51,6 +53,7 @@ public class CraftingBench : DrawableGameComponent
     /// </summary>
     protected override void LoadContent()
     {
+        _atlas = Game.Content.Load<Texture2D>("crafting_bench_atlas");
         _spriteBatch = new SpriteBatch(Game.GraphicsDevice);
         _pixel = new Texture2D(Game.GraphicsDevice, 1, 1);
         _pixel.SetData([Color.White]);
@@ -64,8 +67,13 @@ public class CraftingBench : DrawableGameComponent
     {
         if (GameData.PlayerHitBox.Intersects(_interactionBounds))
         {
+            _isInInteractionRange = true;
             GameData.InteractingBuilding = _building;
             GameData.PlayerInteraction = "openCraftingMenu";
+        }
+        else
+        {
+            _isInInteractionRange = false;
         }
     }
 
@@ -77,9 +85,8 @@ public class CraftingBench : DrawableGameComponent
     {
         _spriteBatch.Begin(transformMatrix: GameData.TransformMatrix);
 
-        _spriteBatch.Draw(_pixel, _hitBox, Color.Red);
-        _spriteBatch.Draw(_pixel, _interactionBounds, Color.Blue * 0.4f);
-
+        if (_isInInteractionRange) _spriteBatch.Draw(_pixel, _interactionBounds, Color.White * 0.4f);
+        _spriteBatch.Draw(_atlas, _hitBox.Location.ToVector2(), new Rectangle(0, 0, _hitBox.Width, _hitBox.Height), Color.White);
         _spriteBatch.End();
     }
 }

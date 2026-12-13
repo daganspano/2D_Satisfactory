@@ -168,3 +168,5 @@ C:\Users\ds032\source\repos\2D_Satisfactory\obj\Debug\net9.0\refint\2D_Satisfact
 C:\Users\ds032\source\repos\2D_Satisfactory\obj\Debug\net9.0\2D_Satisfactory.pdb
 C:\Users\ds032\source\repos\2D_Satisfactory\obj\Debug\net9.0\2D_Satisfactory.genruntimeconfig.cache
 C:\Users\ds032\source\repos\2D_Satisfactory\obj\Debug\net9.0\ref\2D_Satisfactory.dll
+C:\Users\ds032\source\repos\2D_Satisfactory\bin\Debug\net9.0\Content\assembler_atlas.xnb
+C:\Users\ds032\source\repos\2D_Satisfactory\bin\Debug\net9.0\Content\crafting_bench_atlas.xnb
