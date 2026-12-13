@@ -60,17 +60,19 @@ public class MusicPlayer : GameComponent
         _currentState = state;
     }
 
+    public void ToggleMusic()
+    {
+        if (MediaPlayer.State == MediaState.Playing) MediaPlayer.Pause();
+        else if (MediaPlayer.State == MediaState.Paused) MediaPlayer.Resume();
+    }
+
     /// <summary>
     /// Updates the music playback based on the current game state.
     /// </summary>
     /// <param name="gameTime">The current game time.</param>
     public override void Update(GameTime gameTime)
     {
-        if (Keyboard.GetState().IsKeyDown(Keys.F10))
-        {
-            MediaPlayer.Stop();
-        }
-        else if (_currentState != _previousState)
+        if (_currentState != _previousState)
         {
             switch (_currentState)
             {

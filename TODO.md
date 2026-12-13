@@ -2,35 +2,23 @@
 
 ## Necessary
 
+---
+
+## Optional
+
+### Improvements
+
+---
+
 ### Clean-up
 
 - Go through each file cleaning up the code to create a more organized view when making improvements.
-
-### Controls
-
-Refer to [InputHandler.cs](Screens\MainGame\InputHandler.cs), [ButtonGroup.cs](Components\ButtonClasses\ButtonGroup.cs), [Button.cs](Components\ButtonClasses\Button.cs), [CraftButton.cs](Screens\Crafting\CraftButton.cs), [RecipeSelector.cs](Screens\Crafting\RecipeSelector\RecipeSelector.cs), [MusicPlayer.cs](MusicPlayer.cs), and [ScreenManager.cs](Screens\ScreenManager.cs).
-
-- Add mouse, keyboard, and gamepad controls for everything (within reason).
-- Maybe centralize controls?
 
 ### [Control Display](Screens\MainGame\ControlsDisplay.cs)
 
 Refer to [InputHandler.cs](Screens\MainGame\InputHandler.cs), [ButtonGroup.cs](Components\ButtonClasses\ButtonGroup.cs), [Button.cs](Components\ButtonClasses\Button.cs), [CraftButton.cs](Screens\Crafting\CraftButton.cs), [RecipeSelector.cs](Screens\Crafting\RecipeSelector\RecipeSelector.cs), [MusicPlayer.cs](MusicPlayer.cs), and [ScreenManager.cs](Screens\ScreenManager.cs).
 
-- Add new controls.
 - Improve UI/UX (text background).
-
----
-
-## Optional
-
-### Zooming
-
-- Add functionality to zoom into machine selected.
-
-### Improvements
-
----
 
 ### [Inventory Display / Screen](Screens\MainGame\InventoryDisplay.cs)
 
@@ -58,6 +46,7 @@ Refer to [ScreenManager.cs](Screens\ScreenManager.cs), [ScreenState.cs](Screens\
 
 ### Zooming
 
+- Add functionality to zoom into machine selected.
 - Add functionality to scroll zoom.
 
 ---

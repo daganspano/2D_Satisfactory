@@ -12,7 +12,7 @@ public class TitleScreen : Screen
     private Dictionary<string, Action> _buttonsWithContinue;
     private ButtonGroup _buttonGroup;
 
-    public TitleScreen(Game game, PlayGameDelegate onStart, bool hasContinue) : base(ScreenState.Active)
+    public TitleScreen(Game game, PlayGameDelegate onStart, bool hasContinue)
     {
         float titleHeight = TitleBanner.GetHeight() + 8 + ButtonGroup.GetHeight(3);
         float bannerYPosition = (GameData.ScreenSize.Y - titleHeight) / 2;

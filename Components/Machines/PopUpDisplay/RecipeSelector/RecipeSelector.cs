@@ -8,7 +8,6 @@ namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 public class RecipeSelector : DrawableGameComponent
 {
     #region Private Fields
-
     private SpriteBatch _spriteBatch;
 
     // Background Fields
@@ -21,6 +20,11 @@ public class RecipeSelector : DrawableGameComponent
     private List<RecipeItem> _recipeItems;
     private SetSelectedRecipeDelegate _setSelectedRecipe;
     private GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
+
+    // Input Fields
+    private MouseState _previousMouseState;
+    private bool _wasPreviouslyDown;
+    private bool _wasPreviouslyUp;
 
     #endregion
 
@@ -81,19 +85,10 @@ public class RecipeSelector : DrawableGameComponent
         _selectedRecipeIndex = _getSelectedRecipeIndex();
 
         MouseState mouseState = Mouse.GetState();
-        _hoveredRecipeIndex = -1;
-        for (int i = 0; i < _recipeItems.Count; i++)
-        {
-            if (_recipeItems[i].Hitbox.Contains(mouseState.Position))
-            {
-                if (mouseState.LeftButton == ButtonState.Pressed) 
-                {
-                    _selectedRecipeIndex = i;
-                    _setSelectedRecipe(i);
-                }
-                else _hoveredRecipeIndex = i;
-            }
-        }
+        if (mouseState != _previousMouseState) UpdateSelectedRecipeWithMouse(mouseState);
+        else UpdateSelectedRecipeWithoutMouse();
+        _previousMouseState = mouseState;
+
         for (int i = 0; i < _recipeItems.Count; i++)
         {
             RecipeInteraction interactionType = i == _selectedRecipeIndex ? RecipeInteraction.Select : 
@@ -140,6 +135,66 @@ public class RecipeSelector : DrawableGameComponent
             _recipeItems.Add(newItem);
             itemBounds.Y += 44;
         }
+    }
+
+    private void UpdateSelectedRecipeWithMouse(MouseState mouseState)
+    {
+        _hoveredRecipeIndex = -1;
+        for (int i = 0; i < _recipeItems.Count; i++)
+        {
+            if (_recipeItems[i].Hitbox.Contains(mouseState.Position))
+            {
+                if (mouseState.LeftButton == ButtonState.Pressed) 
+                {
+                    _selectedRecipeIndex = i;
+                    _setSelectedRecipe(i);
+                }
+                else _hoveredRecipeIndex = i;
+            }
+        }
+    }
+
+    private void UpdateSelectedRecipeWithoutMouse()
+    {
+        KeyboardState keyboardState = Keyboard.GetState();
+        GamePadState gamePadState = GamePad.GetState(PlayerIndex.One);
+
+        // Get whether keyboard is up (W or Shift + Tab) or down (S or Tab)
+        bool isWDown = keyboardState.IsKeyDown(Keys.W);
+        bool isSDown = keyboardState.IsKeyDown(Keys.S);
+        bool isTabDown = keyboardState.IsKeyDown(Keys.Tab);
+        bool isLeftShiftDown = keyboardState.IsKeyDown(Keys.LeftShift);
+
+        bool isKeyboardDown = (isTabDown && !isLeftShiftDown) || isSDown;
+        bool isKeyboardUp = (isTabDown && isLeftShiftDown) || isWDown;
+
+        // Get whether gamepad is up (DPad Up or Left Thumbstick Up) or down (DPad Down or Left Thumbstick Down)
+        Vector2 thumbStickDirection = gamePadState.ThumbSticks.Left;
+        bool isDPadDownDown = gamePadState.IsButtonDown(Buttons.DPadDown);
+        bool isDPadUpDown = gamePadState.IsButtonDown(Buttons.DPadUp);
+
+        bool isGamePadDown = isDPadDownDown || (thumbStickDirection.Y < 0);
+        bool isGamePadUp = isDPadUpDown || (thumbStickDirection.Y > 0);
+
+        // Combine
+        bool isDown = isKeyboardDown || isGamePadDown;
+        bool isUp = isKeyboardUp || isGamePadUp;
+
+        // Update index
+        if (isDown && !_wasPreviouslyDown)
+        {
+            _selectedRecipeIndex = (_selectedRecipeIndex + 1) % _recipeItems.Count;
+            _setSelectedRecipe(_selectedRecipeIndex);
+        }
+        else if (isUp && !_wasPreviouslyUp)
+        {
+            _selectedRecipeIndex = (_selectedRecipeIndex - 1 + _recipeItems.Count) % _recipeItems.Count;
+            _setSelectedRecipe(_selectedRecipeIndex);
+        }
+
+        // Set previous state for next update
+        _wasPreviouslyDown = isDown;
+        _wasPreviouslyUp = isUp;
     }
 
     #endregion

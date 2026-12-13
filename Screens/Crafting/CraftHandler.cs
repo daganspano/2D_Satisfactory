@@ -105,6 +105,8 @@ public class CraftHandler : GameComponent
     /// <exception cref="InvalidOperationException">Thrown if the required items for crafting are not available.</exception>
     public override void Update(GameTime gameTime)
     {
+        SyncQuantitiesWithInventory();
+
         if (_completeHoldTimer > 0) _completeHoldTimer -= gameTime.ElapsedGameTime.TotalSeconds;
 
         if (_isCrafting)
@@ -185,6 +187,14 @@ public class CraftHandler : GameComponent
                 quantityAvailable: GameData.PlayerInventory.ContainsKey(item.Id) ? GameData.PlayerInventory[item.Id] : 0
             ));
         }
+    }
+
+    private void SyncQuantitiesWithInventory()
+    {
+        foreach (Recipe.Item item in _inputItems)
+            item.QuantityAvailable = GameData.PlayerInventory.GetValueOrDefault(item.Id);
+        foreach (Recipe.Item item in _outputItems)
+            item.QuantityAvailable = GameData.PlayerInventory.GetValueOrDefault(item.Id);
     }
 
     /// <summary>

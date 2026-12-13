@@ -25,7 +25,7 @@ public abstract class MachineScreen : Screen
 
     #region Constructor
 
-    public MachineScreen(Game game) : base(ScreenState.Inactive)
+    public MachineScreen(Game game)
     {
         _game = game;
 

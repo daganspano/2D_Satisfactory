@@ -15,20 +15,21 @@ public class GameScreen : Screen
     private Game _game;
     private List<IGameComponent> _buildingComponents = new List<IGameComponent>();
 
+    public HandMiningParticleSystem MiningParticles { get; private set; }
+
     /// <summary>
     /// Initializes a new instance of the GameScreen class, setting up the necessary components for the main game screen.
     /// </summary>
     /// <param name="game">The game instance to which this screen belongs.</param>
-    public GameScreen(Game game, Action<string> onOpenMenu) : base(ScreenState.Inactive)
+    public GameScreen(Game game, Func<ScreenManagerState> getScreenState)
     {
         _game = game;
-        HandMiningParticleSystem miningParticles = new HandMiningParticleSystem(game, 100);
+        MiningParticles = new HandMiningParticleSystem(game, 100);
 
         Components.Add(new Tilemap(game));
-        Components.Add(new InputHandler(game, miningParticles, onOpenMenu));
-        Components.Add(miningParticles);
+        Components.Add(MiningParticles);
         Components.Add(new Player(game));
-        Components.Add(new ControlsDisplay(game));
+        Components.Add(new ControlsDisplay(game, getScreenState));
         Components.Add(new InventoryDisplay(game));
         Components.Add(new ProcessHandler(game));
     }
@@ -70,21 +71,6 @@ public class GameScreen : Screen
 
             // Insert after the Tilemap so buildings update after it resets the interaction state and draw on top of it.
             Components.Insert(_buildingComponents.Count, component);
-        }
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        if (ScreenState == ScreenState.Active) base.Update(gameTime);
-        else
-        {
-            foreach (var component in Components)
-            {
-                if (component is IUpdateable && component is not InputHandler)
-                {
-                    ((IUpdateable)component).Update(gameTime);
-                }
-            }
         }
     }
 }

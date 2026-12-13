@@ -1,36 +1,58 @@
 using _2D_Satisfactory.Components.CharacterClasses;
 using _2D_Satisfactory.ParticleClasses;
+using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 
-namespace _2D_Satisfactory.Screens.MainGame;
+namespace _2D_Satisfactory.Screens;
 
 /// <summary>
-/// Handles player input for movement and interactions within the game.
+/// Handles basic player inputs.
 /// </summary>
 public class InputHandler : GameComponent
 {
+    #region Private Fields
+
     private double _interactionTimer;
     private double _miningSpeed;
     private HandMiningParticleSystem _miningParticles;
+    private bool _wasEscDown;
+    
+    private MouseState _previousMouseState;
+    private KeyboardState _previousKeyboardState;
+    private GamePadState _previousGamePadState;
 
+    private Func<ScreenManagerState> _getScreenState;
     private Action<string> _handleOpenMenu;
+    private Action _handleToggleMusic;
+    private Action _handleEscPressed;
 
+    #endregion
+
+    #region Constructor
+    
     /// <summary>
     /// Initializes a new instance of the InputHandler class.
     /// </summary>
     /// <param name="game">The game instance to which this input handler belongs.</param>
     /// <param name="miningParticles">The particle system used for hand mining effects.</param>
-    public InputHandler(Game game, HandMiningParticleSystem miningParticles, Action<string> onOpenMenu) : base(game)
+    public InputHandler(Game game, HandMiningParticleSystem miningParticles, Func<ScreenManagerState> getScreenState, Action<string> onOpenMenu, Action onToggleMusic, Action onEscPressed) : base(game)
     {
         _interactionTimer = 0f;
         _miningSpeed = 0.5f;
         _miningParticles = miningParticles;
+        _getScreenState = getScreenState;
         _handleOpenMenu = onOpenMenu;
+        _handleToggleMusic = onToggleMusic;
+        _handleEscPressed = onEscPressed;
     }
 
+    #endregion
+
+    #region Update
+    
     /// <summary>
     /// Updates the input handler, processing player movement and interactions based on keyboard and gamepad input.
     /// </summary>
@@ -39,25 +61,58 @@ public class InputHandler : GameComponent
     {
         if (Game.IsActive)
         {
-            HandleMovement(gameTime);
-            HandleInteraction(gameTime);
-            if (Keyboard.GetState().IsKeyDown(Keys.Y))
+            MouseState mouseState = Mouse.GetState();
+            KeyboardState keyboardState = Keyboard.GetState();
+            GamePadState gamePadState = GamePad.GetState(PlayerIndex.One);
+
+            if (mouseState != _previousMouseState) GameData.CurrentControlType = ControlType.Mouse;
+            else if (keyboardState != _previousKeyboardState) GameData.CurrentControlType = ControlType.Keyboard;
+            else if (gamePadState != _previousGamePadState) GameData.CurrentControlType = ControlType.Gamepad;
+
+            _previousMouseState = mouseState;
+            _previousKeyboardState = keyboardState;
+            _previousGamePadState = gamePadState;
+
+            if (keyboardState.IsKeyDown(Keys.F10)) _handleToggleMusic();
+
+            HandleEsc(keyboardState, gamePadState);
+
+            if (_getScreenState() != ScreenManagerState.Idle) return;
+            
+            HandleMovement(gameTime, keyboardState, gamePadState);
+            HandleInteraction(gameTime, keyboardState, gamePadState);
+
+            // Debugging: Add smart plating to inventory for testing purposes
+            if (keyboardState.IsKeyDown(Keys.Y))
             {
                 if (!GameData.PlayerInventory.ContainsKey("smartPlate")) GameData.PlayerInventory["smartPlate"] = 0;
                 GameData.PlayerInventory["smartPlate"]++;
             }
         }
-        base.Update(gameTime);
     }
 
+    #endregion
+
+    #region Handle Escape
+    
+    private void HandleEsc(KeyboardState keyboardState, GamePadState gamePadState)
+    {
+        bool isEscDown = keyboardState.IsKeyDown(Keys.Escape) || gamePadState.IsButtonDown(Buttons.Start);
+        if (isEscDown && !_wasEscDown) _handleEscPressed();
+        _wasEscDown = isEscDown;
+    }
+
+    #endregion
+
+    #region Handle Movement
+    
     /// <summary>
     /// Handles player movement based on keyboard and gamepad input, updating the player's position and direction accordingly. It also checks for edge collisions to prevent the player from moving outside the game boundaries.
     /// </summary>
     /// <param name="gameTime">Provides a snapshot of timing values.</param>
-    private void HandleMovement(GameTime gameTime)
+    private void HandleMovement(GameTime gameTime, KeyboardState keyboardState, GamePadState gamePadState)
     {
         // Get Keyboard Input
-        KeyboardState keyboardState = Keyboard.GetState();
         Vector2 keyboardMovement = new Vector2(
             (keyboardState.IsKeyDown(Keys.D) || keyboardState.IsKeyDown(Keys.Right)) ? 1 
                 : (keyboardState.IsKeyDown(Keys.A) || keyboardState.IsKeyDown(Keys.Left)) ? -1 : 0,
@@ -66,7 +121,7 @@ public class InputHandler : GameComponent
         );
         
         // Get Gamepad Input
-        Vector2 leftThumbStick = GamePad.GetState(PlayerIndex.One).ThumbSticks.Left * new Vector2(1, -1);
+        Vector2 leftThumbStick = gamePadState.ThumbSticks.Left * new Vector2(1, -1);
 
         // Combine inputs and clamp to ensure the direction vector is within the range of -1 to 1 for both axes
         Vector2 characterDirection = Vector2.Clamp(leftThumbStick + keyboardMovement, new Vector2(-1, -1), new Vector2(1, 1));
@@ -91,13 +146,17 @@ public class InputHandler : GameComponent
         }
     }
 
+    #endregion
+
+    #region Handle Interaction
+    
     /// <summary>
     /// Handles player interactions based on keyboard and gamepad input, allowing the player to perform actions such as mining. The method checks for specific interaction keys and updates the player's inventory and particle effects accordingly.
     /// </summary>
     /// <param name="gameTime">Provides a snapshot of timing values.</param>
-    private void HandleInteraction(GameTime gameTime)
+    private void HandleInteraction(GameTime gameTime, KeyboardState keyboardState, GamePadState gamePadState)
     {
-        if (Keyboard.GetState().IsKeyDown(Keys.E) || GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.X))
+        if (keyboardState.IsKeyDown(Keys.E) || gamePadState.IsButtonDown(Buttons.X))
         {
             switch (GameData.PlayerInteraction)
             {
@@ -135,4 +194,6 @@ public class InputHandler : GameComponent
         }
         else _interactionTimer = 0;
     }
+
+    #endregion
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,9 +13,12 @@ public class ControlsDisplay : DrawableGameComponent
     private SpriteBatch _spriteBatch;
     private SpriteFont _font;
     private List<string> _controlTexts;
+    private Func<ScreenManagerState> _getScreenState;
 
-    public ControlsDisplay(Game game) : base(game)
+    public ControlsDisplay(Game game, Func<ScreenManagerState> getScreenState) : base(game)
     {
+        _controlTexts = [];
+        _getScreenState = getScreenState;
     }
     
     /// <summary>
@@ -32,20 +36,20 @@ public class ControlsDisplay : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Update(GameTime gameTime)
     {
-        _controlTexts = new List<string> { "Pause: Esc", "Move: WASD" };
+        _controlTexts = [];
+        ControlType controlType = GameData.CurrentControlType;
 
-        switch (GameData.PlayerInteraction)
+        _controlTexts.Add(GetEscText(controlType));
+
+        if (_getScreenState() == ScreenManagerState.Idle) 
         {
-            case "handMineIronOre":
-                _controlTexts.Add("Mine: E");
-                break;
-            case "openCraftingMenu":
-                _controlTexts.Add("Open Crafting Menu: E");
-                break;
-            case "openAssemblerMenu":
-                _controlTexts.Add("Open Assembler Menu: E");
-                break;
+            _controlTexts.Add(controlType == ControlType.Gamepad ? "Move: Left Stick" : "Move: WASD");
         }
+
+        string interactionControl = GetInteractionText(controlType);
+        if (interactionControl != null) _controlTexts.Add(interactionControl);
+
+        _controlTexts.AddRange(GetCraftingMenuTexts(controlType));
     }
 
     /// <summary>
@@ -54,6 +58,8 @@ public class ControlsDisplay : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Draw(GameTime gameTime)
     {
+        Update(gameTime);
+
         _spriteBatch.Begin();
 
         Vector2 textPosition = new Vector2(10, GameData.ScreenSize.Y - 30);
@@ -66,5 +72,62 @@ public class ControlsDisplay : DrawableGameComponent
         }
         
         _spriteBatch.End();
+    }
+
+    private string GetEscText(ControlType controlType)
+    {
+        string action = _getScreenState() switch
+        {
+            ScreenManagerState.Idle => "Pause",
+            ScreenManagerState.Paused => "Resume",
+            _ => "Close Menu",
+        };
+        string actionKey = controlType == ControlType.Gamepad ? "Start" : "Esc";
+        return $"{action}: {actionKey}";
+    }
+
+    private string GetInteractionText(ControlType controlType)
+    {
+        if (_getScreenState() != ScreenManagerState.Idle) return null;
+
+        string actionKey = controlType == ControlType.Gamepad ? "X" : "E";
+
+        return GameData.PlayerInteraction switch
+        {
+            "handMineIronOre" => $"Mine: {actionKey}",
+            "openCraftingMenu" => $"Open Crafting Menu: {actionKey}",
+            "openAssemblerMenu" => $"Open Assembler Menu: {actionKey}",
+            _ => null,
+        };
+    }
+
+    private List<string> GetCraftingMenuTexts(ControlType controlType)
+    {
+        if (
+            _getScreenState() != ScreenManagerState.InAssemblerMenu && 
+            _getScreenState() != ScreenManagerState.InCraftingMenu
+        ) return [];
+
+        List<string> controls = [];
+
+        string actionKey = controlType == ControlType.Gamepad ? "DPad Up/Down" : "W/S / Mouse";
+        controls.Add($"Change Recipe: {actionKey}");
+
+        actionKey = controlType == ControlType.Gamepad ? "DPad Left/Right" : "Left/Right Arrows / Mouse";
+        controls.Add($"Select Relevant Item: {actionKey}");
+
+        actionKey = controlType == ControlType.Gamepad ? "RB" : "Space / RMB";
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) controls.Add($"Move one item to Machine: {actionKey}");
+
+        actionKey = controlType == ControlType.Gamepad ? "Y" : "Enter / LMB";
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) controls.Add($"Move all items to Machine: {actionKey}");
+
+        actionKey = controlType == ControlType.Gamepad ? "B" : "Backspace / RMB";
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) controls.Add($"Move all outputs from Machine: {actionKey}");
+
+        actionKey = controlType == ControlType.Gamepad ? "A" : "Space";
+        if (_getScreenState() == ScreenManagerState.InCraftingMenu) controls.Add($"Craft: {actionKey}");
+
+        return controls;
     }
 }

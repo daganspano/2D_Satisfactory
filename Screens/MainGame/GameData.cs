@@ -6,6 +6,13 @@ using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens.MainGame;
 
+public enum ControlType
+{
+    Mouse,
+    Keyboard,
+    Gamepad
+}
+
 /// <summary>
 /// Represents a static class that holds game-related data and properties.
 /// </summary>
@@ -85,6 +92,11 @@ public static class GameData
     /// The current interaction state of the player, represented as a string. This property is used to determine what actions the player can perform in the game, such as mining resources or interacting with objects. The value of this property is updated based on the player's actions and context within the game world.
     /// </summary>
     public static string PlayerInteraction { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The current control type being used by the player, represented by a ControlType enum value. This property indicates whether the player is using a mouse, keyboard, or gamepad for input. It allows the game to adapt its input handling and display appropriate control instructions based on the player's preferred input method.
+    /// </summary>
+    public static ControlType CurrentControlType { get; set; } = ControlType.Mouse;
 
     #endregion
 

@@ -54,7 +54,7 @@ public class CraftButton : DrawableGameComponent
     {
         MouseState mouseState = Mouse.GetState();
         bool isPressed = Keyboard.GetState().IsKeyDown(Keys.Space) || 
-            GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.X) ||
+            GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.A) ||
             (_hitBox.Contains(mouseState.Position) && mouseState.LeftButton == ButtonState.Pressed);
 
         if (isPressed && !_wasPressed)

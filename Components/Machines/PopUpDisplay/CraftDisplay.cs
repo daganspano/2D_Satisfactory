@@ -27,7 +27,6 @@ public class CraftDisplay : DrawableGameComponent
     private SpriteBatch _spriteBatch;
     private GetCraftingInfoDelegate _getCraftingInfo;
     private MoveItemsDelegate _moveItems;
-    private MouseState _previousMouseState;
 
     // background fields
     private Texture2D _pixel;
@@ -53,6 +52,11 @@ public class CraftDisplay : DrawableGameComponent
     private SpriteFont _labelFont;
     private string _labelText;
     private Vector2 _labelPosition;
+
+    // input fields
+    private MouseState _previousMouseState;
+    private KeyboardState _previousKeyboardState;
+    private GamePadState _previousGamePadState;
 
     #endregion
 
@@ -265,6 +269,14 @@ public class CraftDisplay : DrawableGameComponent
                 else if (mouseState.RightButton == ButtonState.Pressed && previousMouseState.RightButton != ButtonState.Pressed) 
                     _moveItems(_outputItems[i].Id, toMachine: false, howMany: "one");
             }
+
+            if (
+                (GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.B) && 
+                !_previousGamePadState.IsButtonDown(Buttons.B)) ||
+                (Keyboard.GetState().IsKeyDown(Keys.Back) && 
+                !_previousKeyboardState.IsKeyDown(Keys.Back))
+            )
+                _moveItems(_outputItems[i].Id, toMachine: false, howMany: "all");
         
             _resultComponents[i].Update(
                 isVisible: true,

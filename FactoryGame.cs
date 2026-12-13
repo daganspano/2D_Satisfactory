@@ -22,18 +22,27 @@ public class FactoryGame : Game
     /// </summary>
     public FactoryGame()
     {
-        _graphics = new GraphicsDeviceManager(this);
-        _graphics.PreferredBackBufferWidth = 1280;
-        _graphics.PreferredBackBufferHeight = 720;
+        _graphics = new GraphicsDeviceManager(this)
+        {
+            HardwareModeSwitch = false,
+            IsFullScreen = true,
+            PreferredBackBufferWidth = 1280,
+            PreferredBackBufferHeight = 720
+        };
         _graphics.ApplyChanges();
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
 
         GameData.ScreenSize = new Vector2(_graphics.PreferredBackBufferWidth, _graphics.PreferredBackBufferHeight);
         GameData.PlayerPosition = (0.5f * GameData.ScreenSize).ToPoint();
-
         MusicPlayer musicPlayer = new MusicPlayer(this);
-        Components.Add(new ScreenManager(this, musicPlayer.SetState));
+        ScreenManager screenManager = new ScreenManager(
+            this, 
+            onMusicPlayerStateChange: musicPlayer.SetState, 
+            onToggleMusic: musicPlayer.ToggleMusic
+        );
+
+        Components.Add(screenManager);
         Components.Add(musicPlayer);
     }
 

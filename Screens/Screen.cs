@@ -15,20 +15,6 @@ public abstract class Screen
     protected GameComponentCollection Components => _components;
 
     /// <summary>
-    /// Gets or sets the current state of the screen.
-    /// </summary>
-    public ScreenState ScreenState { get; set; }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="Screen"/> class with the specified initial state.
-    /// </summary>
-    /// <param name="initialState">The initial state of the screen.</param>
-    public Screen(ScreenState initialState)
-    {
-        ScreenState = initialState;
-    }
-
-    /// <summary>
     /// Loads the content for the screen and its components. This method should be called when the screen is first displayed or when its content needs to be refreshed.
     /// </summary>
     public virtual void LoadContent()

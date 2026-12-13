@@ -31,6 +31,12 @@ public class DrawableItem : DrawableGameComponent
 
     #endregion
 
+    #region Public Properties
+
+    public bool IsVisible => _isVisible;
+
+    #endregion
+
     #region Constructor
 
     public DrawableItem(Game game, bool isVisible, Point location, int size, int iconIndex, int numberOfItem, int? numberRequired): base(game)

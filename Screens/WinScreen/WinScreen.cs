@@ -9,7 +9,7 @@ public delegate void SetVisibilityDelegate(bool visible);
 
 public class WinScreen : Screen
 {
-    public WinScreen(Game game, Action onRestart, ExitGameDelegate onExit) : base(ScreenState.Inactive)
+    public WinScreen(Game game, Action onRestart, ExitGameDelegate onExit)
     {
         // Progress Bar and Win Display
         WinProgressBar winProgressBar = new WinProgressBar(game){ Visible = true};

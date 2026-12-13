@@ -6,6 +6,7 @@ using _2D_Satisfactory.Screens.AssemblerClasses;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
+using System;
 
 namespace _2D_Satisfactory.Screens;
 
@@ -21,21 +22,96 @@ public delegate void PlayGameDelegate(bool isNew = false);
 /// <param name="toDesktop">Indicates whether to exit to the desktop (true) or to the menu (false).</param>
 public delegate void ExitGameDelegate(bool toDesktop);
 
+public enum ScreenManagerState
+{
+    Idle,
+    Paused,
+    AtTitleScreen,
+    InCraftingMenu,
+    InAssemblerMenu,
+}
+
 /// <summary>
 /// Manages the different screens in the game, handling transitions and updates between them.
 /// </summary>
 public class ScreenManager : DrawableGameComponent
 {
+    #region Private Fields
+
     private Dictionary<string, Screen> _screens = new Dictionary<string, Screen>();
-    private bool _wasEscDown;
+    private InputHandler _inputHandler;
     private setMusicPlayerStateDelegate _setMusicPlayerState;
+
+    #endregion
+
+    #region Public Properties
+
+    public ScreenManagerState State { get; private set; }
+
+    #endregion
+
+    #region Constructor
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ScreenManager"/> class.
     /// </summary>
     /// <param name="game">The game instance.</param>
-    /// <param name="setMusicPlayerState">The delegate to set the music player state.</param>
-    public ScreenManager(Game game, setMusicPlayerStateDelegate setMusicPlayerState) : base(game)
+    /// <param name="onMusicPlayerStateChange">The delegate to set the music player state.</param>
+    public ScreenManager(Game game, setMusicPlayerStateDelegate onMusicPlayerStateChange, Action onToggleMusic) : base(game)
+    {
+        SetScreens(game);
+
+        _inputHandler = new InputHandler(
+            game,
+            miningParticles: ((GameScreen)_screens["GameScreen"]).MiningParticles,
+            getScreenState: () => State,
+            onOpenMenu: HandleOpenMenu,
+            onToggleMusic,
+            onEscPressed: HandleEscPressed
+        );
+   
+        _setMusicPlayerState = onMusicPlayerStateChange;
+
+        State = ScreenManagerState.AtTitleScreen;
+    }
+
+    #endregion
+
+    #region Override Methods
+
+    /// <summary>
+    /// Loads the content for all screens managed by the ScreenManager.
+    /// </summary>
+    protected override void LoadContent()
+    {
+        foreach (var screen in _screens.Values) screen.LoadContent();
+    }
+
+    /// <summary>
+    /// Updates the state of the ScreenManager and its managed screens based on user input and game time.
+    /// </summary>
+    /// <param name="gameTime">The elapsed game time since the last update.</param>
+    public override void Update(GameTime gameTime)
+    {
+        foreach (var screen in GetScreensToUpdate()) screen.Update(gameTime);
+
+        _inputHandler.Update(gameTime);
+    }
+
+    /// <summary>
+    /// Draws the active screens managed by the ScreenManager.
+    /// </summary>
+    /// <param name="gameTime">The elapsed game time since the last draw.</param>
+    public override void Draw(GameTime gameTime)
+    {
+        foreach (var screen in GetScreensToDraw()) screen.Draw(gameTime);
+    }
+
+    #endregion
+
+    #region Private Methods
+
+    private void SetScreens(Game game)
     {
         _screens = new Dictionary<string, Screen>()
         { 
@@ -44,18 +120,13 @@ public class ScreenManager : DrawableGameComponent
                 onStart: HandleStart, 
                 hasContinue: FileManager.GameExists()
             ) },
-            { "GameScreen", new GameScreen(
-                game, 
-                onOpenMenu: HandleOpenMenu
-            ) },
+            { "GameScreen", new GameScreen(game, getScreenState: () => State) },
             { "PauseScreen", new PauseScreen(
                 game, 
-                onResume: HandleTogglePause, 
+                onResume: HandleEscPressed, 
                 onExit: HandleExitGame
             ) },
-            { "CraftingScreen", new CraftingScreen(
-                game
-            ) },
+            { "CraftingScreen", new CraftingScreen(game) },
             { "AssemblerScreen", new AssemblerScreen(
                 game,
                 getMachine: () => GameData.InteractingBuilding as MachineBuilding
@@ -66,146 +137,79 @@ public class ScreenManager : DrawableGameComponent
                 onExit: HandleExitGame
             ) }
         };
-        
-        _setMusicPlayerState = setMusicPlayerState;
-        
-        _screens["TitleScreen"].ScreenState = ScreenState.Active;
-        _screens["GameScreen"].ScreenState = ScreenState.Inactive;
-        _screens["PauseScreen"].ScreenState = ScreenState.Inactive;
-        _screens["CraftingScreen"].ScreenState = ScreenState.Inactive;
-        _screens["AssemblerScreen"].ScreenState = ScreenState.Inactive;
-        _screens["WinScreen"].ScreenState = ScreenState.Inactive;
     }
 
-    /// <summary>
-    /// Loads the content for all screens managed by the ScreenManager.
-    /// </summary>
-    protected override void LoadContent()
+    private List<Screen> GetScreensToUpdate()
     {
-        foreach (var screen in _screens.Values)
+        switch (State)
         {
-            screen.LoadContent();
+            case ScreenManagerState.Idle:
+                return [_screens["GameScreen"], _screens["WinScreen"]];
+            case ScreenManagerState.Paused:
+                return [_screens["PauseScreen"]];
+            case ScreenManagerState.AtTitleScreen:
+                return [_screens["TitleScreen"]];
+            case ScreenManagerState.InCraftingMenu:
+                return [_screens["GameScreen"], _screens["CraftingScreen"]];
+            case ScreenManagerState.InAssemblerMenu:
+                return [_screens["GameScreen"], _screens["AssemblerScreen"]];
+            default:
+                return [];
         }
-
-        base.LoadContent();
     }
 
-    /// <summary>
-    /// Updates the state of the ScreenManager and its managed screens based on user input and game time.
-    /// </summary>
-    /// <param name="gameTime">The elapsed game time since the last update.</param>
-    public override void Update(GameTime gameTime)
+    private List<Screen> GetScreensToDraw()
     {
-        bool isEscDown = Keyboard.GetState().IsKeyDown(Keys.Escape) || GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.Start);
-
-        if (isEscDown && !_wasEscDown)
+        switch (State)
         {
-            if (_screens["GameScreen"].ScreenState == ScreenState.NoInput && _screens["PauseScreen"].ScreenState == ScreenState.Inactive) CloseMenu();
-            else HandleTogglePause();
+            case ScreenManagerState.Idle:
+                return [_screens["GameScreen"], _screens["WinScreen"]];
+            case ScreenManagerState.Paused:
+                return [_screens["GameScreen"], _screens["PauseScreen"]];
+            case ScreenManagerState.AtTitleScreen:
+                return [_screens["TitleScreen"]];
+            case ScreenManagerState.InCraftingMenu:
+                return [_screens["GameScreen"], _screens["CraftingScreen"]];
+            case ScreenManagerState.InAssemblerMenu:
+                return [_screens["GameScreen"], _screens["AssemblerScreen"]];
+            default:
+                return [];
         }
-
-        _wasEscDown = isEscDown;
-
-        foreach (var screen in _screens.Values)
-        {
-            if (screen.ScreenState == ScreenState.Active || screen.ScreenState == ScreenState.NoInput) screen.Update(gameTime);
-        }
-    
-        base.Update(gameTime);
     }
 
-    /// <summary>
-    /// Draws the active screens managed by the ScreenManager.
-    /// </summary>
-    /// <param name="gameTime">The elapsed game time since the last draw.</param>
-    public override void Draw(GameTime gameTime)
-    {
-        foreach (var screen in _screens.Values)
-        {
-            if (screen.ScreenState != ScreenState.Inactive) screen.Draw(gameTime);
-        }
-
-        base.Draw(gameTime);
-    }
-
-    /// <summary>
-    /// Handles the start of a new game or loading an existing game, transitioning to the GameScreen and updating the music player state accordingly.
-    /// </summary>
-    /// <param name="isNew">Indicates whether to start a new game (true) or load an existing game (false).</param>
     private void HandleStart(bool isNew = false)
     {
         if (isNew) GameData.NewGame();
         else GameData.LoadGame();
 
         (_screens["GameScreen"] as GameScreen).LoadBuildings();
-
-        _screens["TitleScreen"].ScreenState = ScreenState.Inactive;
-        _screens["GameScreen"].ScreenState = ScreenState.Active;
-        _screens["WinScreen"].ScreenState = ScreenState.Active;
+        
+        State = ScreenManagerState.Idle;
         _setMusicPlayerState(SongState.MainGame);
     }
 
-    /// <summary>
-    /// Toggles the pause state of the game, switching between the GameScreen and PauseScreen based on their current states.
-    /// </summary>
-    private void HandleTogglePause()
+    private void HandleOpenMenu(string machine)
     {
-        if (_screens["TitleScreen"].ScreenState == ScreenState.Active) return;
-
-        if (_screens["PauseScreen"].ScreenState == ScreenState.Inactive)
-        {
-            _screens["GameScreen"].ScreenState = ScreenState.Paused;
-            _screens["WinScreen"].ScreenState = ScreenState.Inactive;
-            _screens["PauseScreen"].ScreenState = ScreenState.Active;
-        }
-        else
-        {
-            _screens["GameScreen"].ScreenState = ScreenState.Active;
-            _screens["WinScreen"].ScreenState = ScreenState.Active;
-            _screens["PauseScreen"].ScreenState = ScreenState.Inactive;
-        }
+        if (machine == "craftingBench") State = ScreenManagerState.InCraftingMenu;
+        else if (machine == "assembler") State = ScreenManagerState.InAssemblerMenu;
+        else State = ScreenManagerState.Idle;
     }
 
-    /// <summary>
-    /// Handles the exit game action, saving the game state and transitioning to the TitleScreen or exiting to the desktop based on the provided parameter.
-    /// </summary>
-    /// <param name="toDesktop">Indicates whether to exit to the desktop (true) or return to the TitleScreen (false).</param>
+    private void HandleEscPressed()
+    {
+        if (State == ScreenManagerState.Idle) State = ScreenManagerState.Paused;
+        else if (State != ScreenManagerState.AtTitleScreen) State = ScreenManagerState.Idle;
+    }
+
     private void HandleExitGame(bool toDesktop)
     {
         GameData.SaveGame();
         if (toDesktop) Game.Exit();
         (_screens["TitleScreen"] as TitleScreen).UpdateButtonsWithContinue();
 
-        _screens["PauseScreen"].ScreenState = ScreenState.Inactive;
-        _screens["GameScreen"].ScreenState = ScreenState.Inactive;
-        _screens["WinScreen"].ScreenState = ScreenState.Inactive;
-        _screens["TitleScreen"].ScreenState = ScreenState.Active;
+        State = ScreenManagerState.AtTitleScreen;
         _setMusicPlayerState(SongState.TitleScreen);
     }
 
-    private void HandleOpenMenu(string machine)
-    {
-        // Pause the game and hide the win screen
-        _screens["GameScreen"].ScreenState = ScreenState.NoInput;
-        _screens["WinScreen"].ScreenState = ScreenState.Inactive;
-
-        // Open the screen for the specified machine
-        switch (machine)
-        {
-            case "craftingBench":
-                _screens["CraftingScreen"].ScreenState = ScreenState.Active;
-                break;
-            case "assembler":
-                _screens["AssemblerScreen"].ScreenState = ScreenState.Active;
-                break;
-        }
-    }
-
-    private void CloseMenu()
-    {
-        _screens["GameScreen"].ScreenState = ScreenState.Active;
-        _screens["WinScreen"].ScreenState = ScreenState.Active;
-        _screens["CraftingScreen"].ScreenState = ScreenState.Inactive;
-        _screens["AssemblerScreen"].ScreenState = ScreenState.Inactive;
-    }
+    #endregion
 }

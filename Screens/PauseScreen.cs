@@ -11,7 +11,7 @@ namespace _2D_Satisfactory.Screens;
 /// </summary>
 public class PauseScreen : Screen
 {
-    public PauseScreen(Game game, Action onResume, ExitGameDelegate onExit) : base(ScreenState.Inactive)
+    public PauseScreen(Game game, Action onResume, ExitGameDelegate onExit)
     {
         float buttonGroupYPosition = (GameData.ScreenSize.Y - ButtonGroup.GetHeight(3)) / 2;
 
