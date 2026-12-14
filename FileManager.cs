@@ -43,6 +43,11 @@ public struct SaveData
     /// </summary>
     public List<Building> Buildings { get; }
 
+    /// <summary>
+    /// The zoom level of the game world.
+    /// </summary>
+    public float Zoom { get; }
+
     // Structs always have a parameterless constructor, which System.Text.Json prefers unless told otherwise.
     [JsonConstructor]
     public SaveData(
@@ -51,7 +56,8 @@ public struct SaveData
         Point playerPosition,
         DirectionFrame playerDirection,
         Dictionary<string, int> playerInventory,
-        List<Building> buildings
+        List<Building> buildings,
+        float zoom
     )
     {
         Character = character;
@@ -60,6 +66,7 @@ public struct SaveData
         PlayerDirection = playerDirection;
         PlayerInventory = playerInventory;
         Buildings = buildings;
+        Zoom = zoom;
     }
 }
 

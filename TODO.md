@@ -2,6 +2,20 @@
 
 ## Necessary
 
+### Clean-up
+
+- Go through each file cleaning up the code to create a more organized view when making improvements.
+  - regions
+  - comments
+  - get rid of delegates
+  - duplicated code
+
+### [Control Display](Screens\MainGame\ControlsDisplay.cs)
+
+Refer to [InputHandler.cs](Screens\MainGame\InputHandler.cs), [ButtonGroup.cs](Components\ButtonClasses\ButtonGroup.cs), [Button.cs](Components\ButtonClasses\Button.cs), [CraftButton.cs](Screens\Crafting\CraftButton.cs), [RecipeSelector.cs](Screens\Crafting\RecipeSelector\RecipeSelector.cs), [MusicPlayer.cs](MusicPlayer.cs), and [ScreenManager.cs](Screens\ScreenManager.cs).
+
+- Improve UI/UX (text background).
+
 ---
 
 ## Optional
@@ -9,16 +23,6 @@
 ### Improvements
 
 ---
-
-### Clean-up
-
-- Go through each file cleaning up the code to create a more organized view when making improvements.
-
-### [Control Display](Screens\MainGame\ControlsDisplay.cs)
-
-Refer to [InputHandler.cs](Screens\MainGame\InputHandler.cs), [ButtonGroup.cs](Components\ButtonClasses\ButtonGroup.cs), [Button.cs](Components\ButtonClasses\Button.cs), [CraftButton.cs](Screens\Crafting\CraftButton.cs), [RecipeSelector.cs](Screens\Crafting\RecipeSelector\RecipeSelector.cs), [MusicPlayer.cs](MusicPlayer.cs), and [ScreenManager.cs](Screens\ScreenManager.cs).
-
-- Improve UI/UX (text background).
 
 ### [Inventory Display / Screen](Screens\MainGame\InventoryDisplay.cs)
 
@@ -43,11 +47,6 @@ Refer to [ScreenManager.cs](Screens\ScreenManager.cs), [ScreenState.cs](Screens\
 - Add new controls to [`ControlDisplay`](Screens\MainGame\ControlsDisplay.cs) if applicable.
 
 ### New Content
-
-### Zooming
-
-- Add functionality to zoom into machine selected.
-- Add functionality to scroll zoom.
 
 ---
 

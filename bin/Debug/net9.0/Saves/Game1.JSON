@@ -2,8 +2,8 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 672,
-    "Y": 143
+    "X": 582,
+    "Y": 217
   },
   "PlayerDirection": 2,
   "PlayerInventory": {
@@ -53,5 +53,6 @@
       },
       "Orientation": "horizontal"
     }
-  ]
+  ],
+  "Zoom": 2.000001
 }

@@ -33,6 +33,11 @@ public abstract class Character : DrawableGameComponent
     protected Vector2 Position { get; set;}
 
     /// <summary>
+    /// Gets or sets the scale the character is drawn at, applied around the center of the sprite.
+    /// </summary>
+    protected float Scale { get; set; } = 1f;
+
+    /// <summary>
     /// Gets or sets the current animation frame of the character. This property is used to determine which frame of the character's animation should be displayed, allowing for smooth transitions between different states such as running, walking, or standing still.
     /// </summary>
     protected DirectionFrame DirectionFrame
@@ -115,7 +120,7 @@ public abstract class Character : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Draw(GameTime gameTime)
     {
-        _spriteBatch.Begin();
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
         // // HitBox
         // var pixel = new Texture2D(Game.GraphicsDevice, 1, 1);
@@ -123,7 +128,8 @@ public abstract class Character : DrawableGameComponent
         // _spriteBatch.Draw(pixel, new Rectangle(Position.ToPoint(), GameData.PlayerHitBox.Size), Color.White * 0.4f);
 
         // Character
-        _spriteBatch.Draw(_texture, Position, _sourceRectangle, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+        Vector2 origin = _sourceRectangle.Size.ToVector2() / 2f;
+        _spriteBatch.Draw(_texture, Position + origin, _sourceRectangle, Color.White, 0f, origin, Scale, SpriteEffects.None, 0f);
 
         _spriteBatch.End();
     }

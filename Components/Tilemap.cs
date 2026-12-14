@@ -84,8 +84,8 @@ public class Tilemap: DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Draw(GameTime gameTime)
     {
-        if (_includeOffset) _spriteBatch.Begin(transformMatrix: GameData.TransformMatrix);
-        else _spriteBatch.Begin();
+        if (_includeOffset) _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: GameData.TransformMatrix);
+        else _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: Matrix.CreateScale(2f, 2f, 1f));
 
         for (int y = 0; y < _mapSize.Y; y++)
         {

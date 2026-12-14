@@ -5,36 +5,35 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace _2D_Satisfactory;
 
-/// <summary>
-/// Represents the main game class for the 2D Satisfactory game, responsible for 
-/// initializing and managing the game's graphics, content, and screens.
-/// </summary>
 public class FactoryGame : Game
 {
-    /// <summary>
-    /// The graphics device manager used to manage the graphics settings and device for the game.
-    /// </summary>
+    // GraphicsDeviceManager is responsible for managing the graphics device and its settings.
     private GraphicsDeviceManager _graphics;
 
+    #region Constructor
+
     /// <summary>
-    /// Initializes a new instance of the <see cref="FactoryGame"/> class, setting up the 
-    /// graphics device manager, content root directory, and game components.
+    /// Initializes a new instance of the FactoryGame class, setting up graphics, content, and game components.
     /// </summary>
     public FactoryGame()
     {
+        // Initialize the graphics device manager with specific settings for full-screen mode and preferred back buffer dimensions.
         _graphics = new GraphicsDeviceManager(this)
         {
             HardwareModeSwitch = false,
             IsFullScreen = true,
-            PreferredBackBufferWidth = 1280,
-            PreferredBackBufferHeight = 720
+            PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width,
+            PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height
         };
         _graphics.ApplyChanges();
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
 
+        // Set game data properties
         GameData.ScreenSize = new Vector2(_graphics.PreferredBackBufferWidth, _graphics.PreferredBackBufferHeight);
         GameData.PlayerPosition = (0.5f * GameData.ScreenSize).ToPoint();
+
+        // Create components
         MusicPlayer musicPlayer = new MusicPlayer(this);
         ScreenManager screenManager = new ScreenManager(
             this, 
@@ -42,12 +41,17 @@ public class FactoryGame : Game
             onToggleMusic: musicPlayer.ToggleMusic
         );
 
+        // Add components
         Components.Add(screenManager);
         Components.Add(musicPlayer);
     }
 
+    #endregion
+
+    #region Draw
+
     /// <summary>
-    /// Draws the game screen, clearing it with a sky blue color before rendering the game's components.
+    /// Draws the game screen, clearing it with a sky blue color before rendering the current game state.
     /// </summary>
     /// <param name="gameTime">The game time object providing timing information for the current frame.</param>
     protected override void Draw(GameTime gameTime)
@@ -55,4 +59,6 @@ public class FactoryGame : Game
         GraphicsDevice.Clear(Color.SkyBlue);
         base.Draw(gameTime);
     }
+
+    #endregion
 }

@@ -15,6 +15,9 @@ public class InputHandler : GameComponent
 {
     #region Private Fields
 
+    private const float ScrollZoomStep = 0.1f;
+    private const float TriggerZoomSpeed = 1.5f;
+
     private double _interactionTimer;
     private double _miningSpeed;
     private HandMiningParticleSystem _miningParticles;
@@ -68,12 +71,7 @@ public class InputHandler : GameComponent
             if (mouseState != _previousMouseState) GameData.CurrentControlType = ControlType.Mouse;
             else if (keyboardState != _previousKeyboardState) GameData.CurrentControlType = ControlType.Keyboard;
             else if (gamePadState != _previousGamePadState) GameData.CurrentControlType = ControlType.Gamepad;
-
-            _previousMouseState = mouseState;
-            _previousKeyboardState = keyboardState;
-            _previousGamePadState = gamePadState;
-
-            if (keyboardState.IsKeyDown(Keys.F10)) _handleToggleMusic();
+            if (keyboardState.IsKeyDown(Keys.F10) && !_previousKeyboardState.IsKeyDown(Keys.F10)) _handleToggleMusic();
 
             HandleEsc(keyboardState, gamePadState);
 
@@ -81,6 +79,7 @@ public class InputHandler : GameComponent
             
             HandleMovement(gameTime, keyboardState, gamePadState);
             HandleInteraction(gameTime, keyboardState, gamePadState);
+            HandleZoom(gameTime, mouseState, gamePadState);
 
             // Debugging: Add smart plating to inventory for testing purposes
             if (keyboardState.IsKeyDown(Keys.Y))
@@ -88,6 +87,10 @@ public class InputHandler : GameComponent
                 if (!GameData.PlayerInventory.ContainsKey("smartPlate")) GameData.PlayerInventory["smartPlate"] = 0;
                 GameData.PlayerInventory["smartPlate"]++;
             }
+
+            _previousMouseState = mouseState;
+            _previousKeyboardState = keyboardState;
+            _previousGamePadState = gamePadState;
         }
     }
 
@@ -97,8 +100,11 @@ public class InputHandler : GameComponent
     
     private void HandleEsc(KeyboardState keyboardState, GamePadState gamePadState)
     {
-        bool isEscDown = keyboardState.IsKeyDown(Keys.Escape) || gamePadState.IsButtonDown(Buttons.Start);
+        bool isEscDown = (keyboardState.IsKeyDown(Keys.Escape) && !_previousKeyboardState.IsKeyDown(Keys.Escape)) || 
+            (gamePadState.IsButtonDown(Buttons.Start) && !_previousGamePadState.IsButtonDown(Buttons.Start));
+
         if (isEscDown && !_wasEscDown) _handleEscPressed();
+
         _wasEscDown = isEscDown;
     }
 
@@ -193,6 +199,26 @@ public class InputHandler : GameComponent
             }
         }
         else _interactionTimer = 0;
+    }
+
+    #endregion
+
+    #region Handle Zoom
+
+    /// <summary>
+    /// Handles zooming the game world. The mouse scroll wheel zooms by a fixed step per notch, and the gamepad triggers zoom continuously while held (right zooms in, left zooms out).
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
+    /// <param name="mouseState">The current state of the mouse.</param>
+    /// <param name="gamePadState">The current state of the gamepad.</param>
+    private void HandleZoom(GameTime gameTime, MouseState mouseState, GamePadState gamePadState)
+    {
+        // One scroll wheel notch is reported as 120 units
+        int scrollDelta = mouseState.ScrollWheelValue - _previousMouseState.ScrollWheelValue;
+        float scrollZoom = scrollDelta / 120f * ScrollZoomStep;
+        float triggerZoom = (gamePadState.Triggers.Right - gamePadState.Triggers.Left) * TriggerZoomSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+        GameData.Zoom += scrollZoom + triggerZoom;
     }
 
     #endregion

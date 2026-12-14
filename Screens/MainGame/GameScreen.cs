@@ -25,13 +25,31 @@ public class GameScreen : Screen
     {
         _game = game;
         MiningParticles = new HandMiningParticleSystem(game, 100);
-
         Components.Add(new Tilemap(game));
         Components.Add(MiningParticles);
         Components.Add(new Player(game));
         Components.Add(new ControlsDisplay(game, getScreenState));
         Components.Add(new InventoryDisplay(game));
         Components.Add(new ProcessHandler(game));
+    }
+
+    public override void Draw(GameTime gameTime)
+    {
+        foreach (var component in Components)
+        {
+            if (component is IDrawable && component is not Assembler)
+            {
+                ((IDrawable)component).Draw(gameTime);
+            }
+        }
+
+        foreach (var component in Components)
+        {
+            if (component is IDrawable && component is Assembler)
+            {
+                ((IDrawable)component).Draw(gameTime);
+            }
+        }
     }
 
     /// <summary>

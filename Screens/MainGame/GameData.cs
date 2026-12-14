@@ -107,7 +107,36 @@ public static class GameData
     /// </summary>
     public static Vector2 DrawOffset => Vector2.Floor(0.5f * (ScreenSize - PlayerHitBox.Size.ToVector2())) - PlayerHitBox.Location.ToVector2();
 
-    public static Matrix TransformMatrix => Matrix.CreateTranslation(DrawOffset.X, DrawOffset.Y, 0f);
+    public const float MinZoom = 1f;
+    public const float MaxZoom = 3f;
+    public const float DefaultZoom = 2f;
+
+    private static float _zoom = DefaultZoom;
+
+    /// <summary>
+    /// The zoom level of the game world, clamped between <see cref="MinZoom"/> and <see cref="MaxZoom"/>.
+    /// </summary>
+    public static float Zoom
+    {
+        get => _zoom;
+        set => _zoom = MathHelper.Clamp(value, MinZoom, MaxZoom);
+    }
+
+    /// <summary>
+    /// The transform for rendering the game world, scaled by <see cref="Zoom"/> around the player's on-screen center.
+    /// </summary>
+    public static Matrix TransformMatrix
+    {
+        get
+        {
+            Vector2 playerWorldCenter = PlayerHitBox.Location.ToVector2() + 0.5f * PlayerHitBox.Size.ToVector2();
+            Vector2 playerScreenCenter = DrawOffset + playerWorldCenter;
+
+            return Matrix.CreateTranslation(-playerWorldCenter.X, -playerWorldCenter.Y, 0f)
+                * Matrix.CreateScale(Zoom, Zoom, 1f)
+                * Matrix.CreateTranslation(playerScreenCenter.X, playerScreenCenter.Y, 0f);
+        }
+    }
 
     #endregion
 
@@ -123,6 +152,7 @@ public static class GameData
         PlayerPosition = (0.5f * ScreenSize).ToPoint();
         PlayerDirection = DirectionFrame.Down;
         PlayerInventory = new Dictionary<string, int>();
+        Zoom = DefaultZoom;
         Buildings = new List<Building>
         {
             new Building(
@@ -145,7 +175,8 @@ public static class GameData
             PlayerPosition,
             PlayerDirection,
             PlayerInventory,
-            Buildings
+            Buildings,
+            Zoom
         );
         
         FileManager.SaveGame(defaultData);
@@ -164,6 +195,7 @@ public static class GameData
         PlayerDirection = saveData.PlayerDirection;
         PlayerInventory = saveData.PlayerInventory;
         Buildings = saveData.Buildings;
+        Zoom = saveData.Zoom;
         InteractingBuilding = null;
     }
 
@@ -178,7 +210,8 @@ public static class GameData
             PlayerPosition,
             PlayerDirection,
             PlayerInventory,
-            Buildings
+            Buildings,
+            Zoom
         );
 
         FileManager.SaveGame(saveData);

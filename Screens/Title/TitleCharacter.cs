@@ -48,6 +48,7 @@ public class TitleCharacter : Character
         IsMoving = true;
         WasMoving = true;
         Speed = random.Next(50, 201);
+        Scale = 2f;
     }
 
     #endregion

@@ -192,8 +192,7 @@ public abstract class ParticleSystem : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Draw(GameTime gameTime)
     {
-        Matrix transform = Matrix.CreateTranslation(GameData.DrawOffset.X, GameData.DrawOffset.Y, 0f);
-        spriteBatch.Begin(blendState: blendState, transformMatrix: transform);
+        spriteBatch.Begin(blendState: blendState, transformMatrix: GameData.TransformMatrix);
 
         foreach (Particle p in particles)
         {

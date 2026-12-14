@@ -62,6 +62,7 @@ public class Player : Character
         DirectionFrame = GameData.PlayerDirection;
         WasMoving = IsMoving;
         IsMoving = GameData.IsPlayerMoving;
+        Scale = GameData.Zoom;
 
         base.Update(gameTime);
             

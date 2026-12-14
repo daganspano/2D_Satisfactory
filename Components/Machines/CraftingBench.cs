@@ -83,7 +83,7 @@ public class CraftingBench : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Draw(GameTime gameTime)
     {
-        _spriteBatch.Begin(transformMatrix: GameData.TransformMatrix);
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: GameData.TransformMatrix);
 
         if (_isInInteractionRange) _spriteBatch.Draw(_pixel, _interactionBounds, Color.White * 0.4f);
         _spriteBatch.Draw(_atlas, _hitBox.Location.ToVector2(), new Rectangle(0, 0, _hitBox.Width, _hitBox.Height), Color.White);

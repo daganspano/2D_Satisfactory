@@ -75,9 +75,9 @@ public class Assembler : DrawableGameComponent
     public override void Draw(GameTime gameTime)
     {
         int tileSize = 16;
-        Vector2 location = _building.Location.ToVector2() * tileSize - new Vector2(0, 8);
+        Vector2 location = _building.Location.ToVector2() * tileSize - new Vector2(0, 16);
 
-        _spriteBatch.Begin(transformMatrix: GameData.TransformMatrix);
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: GameData.TransformMatrix);
 
         if (_isInInteractionRange) _spriteBatch.Draw(_pixel, _interactionBounds, Color.White * 0.4f);
         _spriteBatch.Draw(_atlas, location, _sourceRectangle, Color.White);
