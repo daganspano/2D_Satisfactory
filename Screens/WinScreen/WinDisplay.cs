@@ -1,7 +1,7 @@
 using _2D_Satisfactory.Components.ButtonClasses;
+using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using _2D_Satisfactory.Screens.MainGame;
 
 namespace _2D_Satisfactory.Screens.WinScreenClasses;
 
@@ -11,14 +11,18 @@ public class WinDisplay : DrawableGameComponent
     private SpriteBatch _spriteBatch;
     private Texture2D _pixel;
     private SpriteFont _font;
-    private Rectangle _backgroundBounds;
-    private string _text;
+    private readonly Rectangle _backgroundBounds;
+    private readonly string _text;
     private Vector2 _textPosition;
 
     #endregion
 
     #region Constructor
 
+    /// <summary>
+    /// Initializes a new instance of the WinDisplay class, setting up the background bounds and the text to display.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
     public WinDisplay(Game game) : base(game)
     {
         var screenSize = GameData.ScreenSize.ToPoint();
@@ -33,6 +37,10 @@ public class WinDisplay : DrawableGameComponent
 
     #region Public Methods
 
+    /// <summary>
+    /// Gets the vertical position for the buttons of the win display, which are placed below the text.
+    /// </summary>
+    /// <returns>The vertical position of the top of the buttons.</returns>
     public int GetButtonYPosition()
     {
         Vector2 textSize = Game.Content.Load<SpriteFont>("Orbitron-Regular").MeasureString("You Win!");
@@ -44,8 +52,11 @@ public class WinDisplay : DrawableGameComponent
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
+    /// <summary>
+    /// Loads the content required for the win display, including the sprite batch, pixel texture, and font, and calculates the position of the text.
+    /// </summary>
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -64,6 +75,10 @@ public class WinDisplay : DrawableGameComponent
         _textPosition = new Vector2(_backgroundBounds.Center.X - textSize.X / 2, yPosition);
     }
 
+    /// <summary>
+    /// Draws the background and text of the win display when it is visible.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Draw(GameTime gameTime)
     {
         if (!Visible) return;
@@ -78,10 +93,6 @@ public class WinDisplay : DrawableGameComponent
 
         _spriteBatch.End();
     }
-
-    #endregion
-
-    #region Private Methods
 
     #endregion
 }

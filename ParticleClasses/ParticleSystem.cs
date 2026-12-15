@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
 using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
 
 namespace _2D_Satisfactory.ParticleClasses;
 
@@ -12,27 +12,17 @@ namespace _2D_Satisfactory.ParticleClasses;
 /// </summary>
 public abstract class ParticleSystem : DrawableGameComponent
 {
-    #region Fields
-
-    /// <summary>
-    /// A SpriteBatch to share amongst the various particle systems
-    /// </summary>
-    protected static SpriteBatch spriteBatch;
-
-    /// <summary>
-    /// A ContentManager to share amongst the various particle systems
-    /// </summary>
-    protected static ContentManager contentManager;
+    #region Private Fields
 
     /// <summary>
     /// The collection of particles 
     /// </summary>
-    private Particle[] particles;
+    private readonly Particle[] particles;
 
     /// <summary>
     /// A Queue containing indices of unused particles in the Particles array
     /// </summary>
-    private Queue<int> freeParticles;
+    private readonly Queue<int> freeParticles;
 
     /// <summary>
     /// The texture this particle system uses 
@@ -43,6 +33,20 @@ public abstract class ParticleSystem : DrawableGameComponent
     /// The origin when we're drawing textures 
     /// </summary>
     private Vector2 origin;
+
+    #endregion
+
+    #region Protected Fields
+
+    /// <summary>
+    /// A SpriteBatch to share amongst the various particle systems
+    /// </summary>
+    protected static SpriteBatch spriteBatch;
+
+    /// <summary>
+    /// A ContentManager to share amongst the various particle systems
+    /// </summary>
+    protected static ContentManager contentManager;
 
     /// <summary>
     /// The BlendState to use with this particle system
@@ -85,7 +89,7 @@ public abstract class ParticleSystem : DrawableGameComponent
 
     #endregion
 
-    #region Virtual Methods
+    #region Protected Methods
 
     /// <summary>
     /// Used to do the initial configuration of the particle engine.  The 
@@ -127,9 +131,29 @@ public abstract class ParticleSystem : DrawableGameComponent
         particle.TimeSinceStart += dt;
     }
 
+    /// <summary>
+    /// Adds a random number of particles to the particle system at the specified position. The number of particles added is determined by generating a random integer between the `minNumParticles` and `maxNumParticles` properties. Each new particle is initialized using the `InitializeParticle` method, which can be overridden by subclasses to customize particle behavior. This method is typically called when an event occurs that should trigger particle effects, such as an explosion or collision.
+    /// </summary>
+    /// <param name="position">The position where the particles should be added.</param>
+    protected void AddParticle(Vector2 position)
+    {
+        // the number of particles we want for this effect is a random number
+        // somewhere between the two constants specified by the subclasses.
+        int numParticles =
+            new Random().Next(minNumParticles, maxNumParticles);
+
+        // create that many particles, if you can.
+        for (int i = 0; i < numParticles && freeParticles.Count > 0; i++)
+        {
+            // grab a particle from the freeParticles queue, and Initialize it.
+            int index = freeParticles.Dequeue();
+            InitializeParticle(ref particles[index], position);
+        }
+    }
+
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
     /// <summary>
     /// Loads the content for the particle system, including the texture specified by the `textureFilename` property. This method also initializes the shared static `ContentManager` and `SpriteBatch` if they haven't been created yet. Subclasses must ensure that `textureFilename` is set before calling this method, or an `InvalidOperationException` will be thrown.
@@ -202,30 +226,6 @@ public abstract class ParticleSystem : DrawableGameComponent
         spriteBatch.End();
 
         base.Draw(gameTime);
-    }
-
-    #endregion
-
-    #region Add Particle Method
-
-    /// <summary>
-    /// Adds a random number of particles to the particle system at the specified position. The number of particles added is determined by generating a random integer between the `minNumParticles` and `maxNumParticles` properties. Each new particle is initialized using the `InitializeParticle` method, which can be overridden by subclasses to customize particle behavior. This method is typically called when an event occurs that should trigger particle effects, such as an explosion or collision.
-    /// </summary>
-    /// <param name="position">The position where the particles should be added.</param>
-    protected void AddParticle(Vector2 position)
-    {
-        // the number of particles we want for this effect is a random number
-        // somewhere between the two constants specified by the subclasses.
-        int numParticles =
-            new Random().Next(minNumParticles, maxNumParticles);
-
-        // create that many particles, if you can.
-        for (int i = 0; i < numParticles && freeParticles.Count > 0; i++)
-        {
-            // grab a particle from the freeParticles queue, and Initialize it.
-            int index = freeParticles.Dequeue();
-            InitializeParticle(ref particles[index], position);
-        }
     }
 
     #endregion

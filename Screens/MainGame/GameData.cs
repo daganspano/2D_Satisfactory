@@ -1,5 +1,6 @@
-
-using _2D_Satisfactory.Components.CharacterClasses;
+using _2D_Satisfactory.Components;
+using _2D_Satisfactory.Data;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,20 @@ public enum ControlType
 /// </summary>
 public static class GameData
 {
+    #region Constants
+
+    public const float MinZoom = 1f;
+    public const float MaxZoom = 3f;
+    public const float DefaultZoom = 2f;
+
+    #endregion
+
+    #region Private Fields
+
+    private static float _zoom = DefaultZoom;
+
+    #endregion
+
     #region Game Properties
 
     /// <summary>
@@ -74,9 +89,9 @@ public static class GameData
     }
 
     /// <summary>
-    /// The direction the player is facing, represented by a DirectionFrame enum value.
+    /// The direction the player is facing, represented by a Direction enum value.
     /// </summary>
-    public static DirectionFrame PlayerDirection { get; set; } = DirectionFrame.Down;
+    public static CharacterDirectionFrame PlayerDirection { get; set; } = CharacterDirectionFrame.Down;
 
     /// <summary>
     /// The player's inventory, represented as a dictionary where the key is the item name and the value is the quantity of that item. This property allows for tracking and managing the items the player has collected during gameplay.
@@ -91,7 +106,7 @@ public static class GameData
     /// <summary>
     /// The current interaction state of the player, represented as a string. This property is used to determine what actions the player can perform in the game, such as mining resources or interacting with objects. The value of this property is updated based on the player's actions and context within the game world.
     /// </summary>
-    public static string PlayerInteraction { get; set; } = string.Empty;
+    public static PlayerInteraction PlayerInteraction { get; set; } = PlayerInteraction.None;
 
     /// <summary>
     /// The current control type being used by the player, represented by a ControlType enum value. This property indicates whether the player is using a mouse, keyboard, or gamepad for input. It allows the game to adapt its input handling and display appropriate control instructions based on the player's preferred input method.
@@ -106,12 +121,6 @@ public static class GameData
     /// The draw offset for rendering the game world based on the player's position.
     /// </summary>
     public static Vector2 DrawOffset => Vector2.Floor(0.5f * (ScreenSize - PlayerHitBox.Size.ToVector2())) - PlayerHitBox.Location.ToVector2();
-
-    public const float MinZoom = 1f;
-    public const float MaxZoom = 3f;
-    public const float DefaultZoom = 2f;
-
-    private static float _zoom = DefaultZoom;
 
     /// <summary>
     /// The zoom level of the game world, clamped between <see cref="MinZoom"/> and <see cref="MaxZoom"/>.
@@ -150,7 +159,7 @@ public static class GameData
         Character = 12;
         PlayerSpeed = 200;
         PlayerPosition = (0.5f * ScreenSize).ToPoint();
-        PlayerDirection = DirectionFrame.Down;
+        PlayerDirection = CharacterDirectionFrame.Down;
         PlayerInventory = new Dictionary<string, int>();
         Zoom = DefaultZoom;
         Buildings = new List<Building>
@@ -158,28 +167,18 @@ public static class GameData
             new Building(
                 id: Guid.NewGuid().ToString(), 
                 location: new Point(30, 15), 
-                orientation: "vertical"
+                orientation: 0
             ),
             new MachineBuilding(
                 id: Guid.NewGuid().ToString(), 
                 location: new Point(40, 5), 
-                recipeId: Data.GetRecipesForMachine("assembler")[0].Id, 
-                orientation: "horizontal"
+                recipeId: Recipes.GetForMachine("assembler")[0].Id, 
+                orientation: 0
             )
         };
         InteractingBuilding = null;
 
-        SaveData defaultData = new SaveData(
-            Character,
-            PlayerSpeed,
-            PlayerPosition,
-            PlayerDirection,
-            PlayerInventory,
-            Buildings,
-            Zoom
-        );
-        
-        FileManager.SaveGame(defaultData);
+        SaveGame();
     }
 
     /// <summary>

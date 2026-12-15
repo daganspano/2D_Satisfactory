@@ -1,7 +1,7 @@
-using System;
-using _2D_Satisfactory.Components.CharacterClasses;
+using _2D_Satisfactory.Components;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
+using System;
 
 namespace _2D_Satisfactory.Screens.MainGame;
 
@@ -15,7 +15,7 @@ public class Player : Character
 
     private SoundEffect _walkingSoundEffect;
     private double _soundTimer;
-    private double _soundSpeed;
+    private readonly double _soundSpeed;
 
     #endregion
 
@@ -32,7 +32,7 @@ public class Player : Character
 
         // Parent Fields
         Position = Vector2.Floor((GameData.ScreenSize - GameData.PlayerHitBox.Size.ToVector2()) / 2);
-        DirectionFrame = GameData.PlayerDirection;
+        Direction = GameData.PlayerDirection;
         IsMoving = false;
         WasMoving = false;
         Speed = GameData.PlayerSpeed;
@@ -40,7 +40,7 @@ public class Player : Character
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
     /// <summary>
     /// Loads the content for the player, including the walking sound effect.
@@ -59,7 +59,7 @@ public class Player : Character
     /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Update(GameTime gameTime)
     {
-        DirectionFrame = GameData.PlayerDirection;
+        Direction = GameData.PlayerDirection;
         WasMoving = IsMoving;
         IsMoving = GameData.IsPlayerMoving;
         Scale = GameData.Zoom;

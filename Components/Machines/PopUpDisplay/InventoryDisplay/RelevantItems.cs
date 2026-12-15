@@ -1,32 +1,41 @@
-using System.Collections.Generic;
-using System.Linq;
+using _2D_Satisfactory.Data;
 using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 
 public class RelevantItems : DrawableGameComponent
 {
+    #region Constants
+
+    private const float LabelScale = 0.75f;
+    private const string LabelText = "Relevant Items:";
+    private const int ItemSize = 48;
+    private const int ItemPadding = 2;
+
+    #endregion
+
     #region Private Fields
 
     private SpriteBatch _spriteBatch;
-    private GetCraftingInfoDelegate _getCraftingInfo;
-    private MoveItemsDelegate _moveItems;
+    private readonly GetCraftingInfoDelegate _getCraftingInfo;
+    private readonly MoveItemsDelegate _moveItems;
 
     // Label properties
     private SpriteFont _font;
-    private string _labelText;
-    private Vector2 _labelPosition;
-    private float _labelScale;
+    private readonly Vector2 _labelPosition;
 
     // Item properties
     private int _hoveredRecipeIndex;
     private List<Recipe.Item> _items;
     private List<DrawableItem> _itemComponents;
-    private Point _startingLocation;
-    private int _width;
+    private readonly Point _startingLocation;
+    private readonly int _itemsPerRow;
 
     // Input properties
     private int _previousVisibleItemCount;
@@ -40,6 +49,14 @@ public class RelevantItems : DrawableGameComponent
 
     #region Constructor
 
+    /// <summary>
+    /// Initializes a new instance of the RelevantItems class, setting up the necessary properties for displaying relevant items in the inventory display.
+    /// </summary>
+    /// <param name="game">The game instance to which this component belongs.</param>
+    /// <param name="position">The position of the relevant items display.</param>
+    /// <param name="width">The width of the relevant items display.</param>
+    /// <param name="getCraftingInfo">A delegate to get crafting information.</param>
+    /// <param name="moveItems">A delegate to handle moving items.</param>
     public RelevantItems(Game game, Vector2 position, int width, GetCraftingInfoDelegate getCraftingInfo, MoveItemsDelegate moveItems) : base(game)
     {
         // Set delegates
@@ -47,20 +64,21 @@ public class RelevantItems : DrawableGameComponent
         _moveItems = moveItems;
 
         // Set label properties
-        _labelText = "Relevant Items:";
         _labelPosition = position;
-        _labelScale = 0.75f;
 
         // Items properties
         _hoveredRecipeIndex = -1;
         _startingLocation = (position + new Vector2(0, 24)).ToPoint();
-        _width = width;
+        _itemsPerRow = width / (ItemSize + ItemPadding);
     }
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
+    /// <summary>
+    /// Initializes the component, setting up the necessary properties and preparing it for use.
+    /// </summary>
     protected override void LoadContent()
     {
         // Load SpriteBatch
@@ -73,18 +91,26 @@ public class RelevantItems : DrawableGameComponent
         SetItems();
     }
 
+    /// <summary>
+    /// Updates the component, checking for changes in the inventory and selected recipe, and rebuilding the item display if necessary.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Update(GameTime gameTime)
     {
         // Inventory and selected recipe can change at any time, so rebuild when they do
         UpdateItems();
     }
 
+    /// <summary>
+    /// Draws the component, rendering the label and the relevant items in the inventory display.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Draw(GameTime gameTime)
     {
         _spriteBatch.Begin();
 
         // Draw label
-        _spriteBatch.DrawString(_font, _labelText, _labelPosition, Color.White, rotation: 0f, origin: Vector2.Zero, _labelScale, effects: SpriteEffects.None, layerDepth: 0f);
+        _spriteBatch.DrawString(_font, LabelText, _labelPosition, Color.White, rotation: 0f, origin: Vector2.Zero, LabelScale, effects: SpriteEffects.None, layerDepth: 0f);
 
         _spriteBatch.End();
 
@@ -96,6 +122,9 @@ public class RelevantItems : DrawableGameComponent
 
     #region Private Methods
 
+    /// <summary>
+    /// Sets the items to be displayed in the relevant items section based on the current crafting information, creating DrawableItem components for each item and arranging them in a grid layout.
+    /// </summary>
     private void SetItems()
     {
         var (_, inputItems, outputItems, _) = _getCraftingInfo();
@@ -103,9 +132,6 @@ public class RelevantItems : DrawableGameComponent
 
         _itemComponents = [];
         Point itemComponentLocation = _startingLocation;
-        int itemSize = 48;
-        int padding = 2;
-        int itemsPerRow = _width / (itemSize + padding);
         
         for (int i = 0; i < _items.Count; i++)
         {
@@ -116,8 +142,8 @@ public class RelevantItems : DrawableGameComponent
                 Game, 
                 isVisible,
                 itemComponentLocation, 
-                itemSize, 
-                iconIndex: Data.GetItem(_items[i].Id).IconIndex, 
+                ItemSize, 
+                iconIndex: Items.Get(_items[i].Id).IconIndex, 
                 numberOfItem: hasItemKey ? GameData.PlayerInventory[_items[i].Id] : 0,
                 numberRequired: null
             );
@@ -126,16 +152,19 @@ public class RelevantItems : DrawableGameComponent
 
             if (isVisible) 
             {
-                if ((i + 1) % itemsPerRow == 0)
+                if ((i + 1) % _itemsPerRow == 0)
                 {
                     itemComponentLocation.X = _startingLocation.X;
-                    itemComponentLocation.Y += itemSize + padding;
+                    itemComponentLocation.Y += ItemSize + ItemPadding;
                 }
-                else itemComponentLocation.X += itemSize + padding;
+                else itemComponentLocation.X += ItemSize + ItemPadding;
             }
         }
     }
 
+    /// <summary>
+    /// Updates the items displayed in the relevant items section based on the current crafting information and the player's inventory, handling input from mouse, keyboard, and gamepad to determine which item is hovered or selected, and triggering item movement actions as necessary.
+    /// </summary>
     private void UpdateItems()
     {
         var (_, inputItems, outputItems, _) = _getCraftingInfo();
@@ -169,21 +198,17 @@ public class RelevantItems : DrawableGameComponent
         _previousVisibleItemCount = visibleItemCount;
 
         Point itemComponentLocation = _startingLocation;
-        int itemSize = 48;
-        int padding = 2;
-        int itemsPerRow = _width / (itemSize + padding);
 
         for (int i = 0; i < _itemComponents.Count; i++)
         {
             bool hasItemKey = GameData.PlayerInventory.ContainsKey(_items[i].Id);
             bool isVisible = hasItemKey && GameData.PlayerInventory[_items[i].Id] > 0;
-            bool isHovered = isVisible && new Rectangle(itemComponentLocation, new Point(itemSize, itemSize)).Contains(mouseState.Position);
 
             if (isVisible && mouseState != _previousMouseState) 
             {
                 UpdateItemWithMouse(
                     mouseState, 
-                    hitbox: new Rectangle(itemComponentLocation, new Point(itemSize, itemSize)),
+                    hitbox: new Rectangle(itemComponentLocation, new Point(ItemSize, ItemSize)),
                     index: i
                 );
             }
@@ -198,12 +223,12 @@ public class RelevantItems : DrawableGameComponent
 
             if (isVisible) 
             {
-                if ((i + 1) % itemsPerRow == 0)
+                if ((i + 1) % _itemsPerRow == 0)
                 {
                     itemComponentLocation.X = _startingLocation.X;
-                    itemComponentLocation.Y += itemSize + padding;
+                    itemComponentLocation.Y += ItemSize + ItemPadding;
                 }
-                else itemComponentLocation.X += itemSize + padding;
+                else itemComponentLocation.X += ItemSize + ItemPadding;
             }
         }
         
@@ -212,6 +237,12 @@ public class RelevantItems : DrawableGameComponent
         _previousGamePadState = gamePadState;
     }
 
+    /// <summary>
+    /// Updates the hovered item based on mouse input, checking if the mouse is over a specific item's hitbox and triggering item movement actions when the left or right mouse buttons are pressed.
+    /// </summary>
+    /// <param name="mouseState">The current state of the mouse.</param>
+    /// <param name="hitbox">The hitbox of the item to check for mouse interaction.</param>
+    /// <param name="index">The index of the item being checked.</param>
     private void UpdateItemWithMouse(MouseState mouseState, Rectangle hitbox, int index)
     {
         if (hitbox.Contains(mouseState.Position))
@@ -224,35 +255,28 @@ public class RelevantItems : DrawableGameComponent
         }
     }
 
+    /// <summary>
+    /// Updates the hovered item based on keyboard and gamepad input, checking for left and right navigation commands and triggering item movement actions when specific keys or buttons are pressed.
+    /// </summary>
+    /// <param name="visibleIndices">The indices of the items that are currently visible.</param>
+    /// <param name="keyboardState">The current state of the keyboard.</param>
+    /// <param name="gamePadState">The current state of the gamepad.</param>
     private void UpdateItemsWithoutMouse(List<int> visibleIndices, KeyboardState keyboardState, GamePadState gamePadState)
     {
-        int visibleItemCount = visibleIndices.Count;
         int position = visibleIndices.IndexOf(_hoveredRecipeIndex);
-
-        // Get whether keyboard is left or right
-        bool isKeyboardLeft = keyboardState.IsKeyDown(Keys.Left);
-        bool isKeyboardRight = keyboardState.IsKeyDown(Keys.Right);
-
-        // Get whether gamepad is up or down
-        Vector2 thumbStickDirection = gamePadState.ThumbSticks.Right;
-        bool isDPadLeft = gamePadState.IsButtonDown(Buttons.DPadLeft);
-        bool isDPadRight = gamePadState.IsButtonDown(Buttons.DPadRight);
-
-        bool isGamePadLeft = isDPadLeft || (thumbStickDirection.X < 0);
-        bool isGamePadRight = isDPadRight || (thumbStickDirection.X > 0);
-
-        // Combine
-        bool isLeft = isKeyboardLeft || isGamePadLeft;
-        bool isRight = isKeyboardRight || isGamePadRight;
-
-        // Update hovered item
-        if (isLeft && !_wasPreviouslyLeft)
+        if (
+            MenuNavigation.TryMoveIndex(
+                index: ref position, 
+                itemCount: visibleIndices.Count, 
+                previousKey: Keys.Left, 
+                nextKey: Keys.Right, 
+                isHorizontal: true, 
+                wasPreviouslyPrevious: ref _wasPreviouslyLeft, 
+                wasPreviouslyNext: ref _wasPreviouslyRight
+            )
+        )
         {
-            _hoveredRecipeIndex = visibleIndices[position <= 0 ? visibleItemCount - 1 : position - 1];
-        }
-        else if (isRight && !_wasPreviouslyRight)
-        {
-            _hoveredRecipeIndex = visibleIndices[(position + 1) % visibleItemCount];
+            _hoveredRecipeIndex = visibleIndices[position];
         }
 
         if (visibleIndices.Contains(_hoveredRecipeIndex))
@@ -266,10 +290,6 @@ public class RelevantItems : DrawableGameComponent
             else if (gamePadState.IsButtonDown(Buttons.RightShoulder) && !_previousGamePadState.IsButtonDown(Buttons.RightShoulder))
                 _moveItems(_items[_hoveredRecipeIndex].Id, toMachine: true, howMany: "one");
         }
-
-        // Set previous state for next update
-        _wasPreviouslyLeft = isLeft;
-        _wasPreviouslyRight = isRight;
     }
 
     #endregion

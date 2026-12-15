@@ -7,8 +7,12 @@ namespace _2D_Satisfactory;
 
 public class FactoryGame : Game
 {
+    #region Private Fields
+
     // GraphicsDeviceManager is responsible for managing the graphics device and its settings.
-    private GraphicsDeviceManager _graphics;
+    private readonly GraphicsDeviceManager _graphics;
+
+    #endregion
 
     #region Constructor
 
@@ -48,7 +52,7 @@ public class FactoryGame : Game
 
     #endregion
 
-    #region Draw
+    #region Game Methods
 
     /// <summary>
     /// Draws the game screen, clearing it with a sky blue color before rendering the current game state.

@@ -1,3 +1,4 @@
+using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -9,47 +10,47 @@ public class Background : DrawableGameComponent
 
     private SpriteBatch _spriteBatch;
     private Texture2D _pixel;
-    private Rectangle _bounds;
-    private Color _color;
+    private readonly bool _doesTransform;
 
     #endregion
 
     #region Public Properties
 
-    public Rectangle Bounds
-    {
-        get => _bounds;
-        set => _bounds = value;
-    }
+    /// <summary>
+    /// Gets or sets the bounds of the background rectangle.
+    /// </summary>
+    public Rectangle Bounds { get; set; }
+
+    /// <summary>
+    /// Gets or sets the color of the background rectangle.
+    /// </summary>
+    public Color Color { get; set; }
 
     #endregion
 
     #region Constructor
 
-    public Background(Game game, Rectangle? bounds, Color? color) : base(game)
+    /// <summary>
+    /// Initializes a new instance of the Background class with the specified game, bounds, and color.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
+    /// <param name="bounds">The bounds of the background rectangle.</param>
+    /// <param name="color">The color of the background.</param>
+    /// <param name="doesTransform">Indicates whether the background should be transformed based on the camera position.</param>
+    public Background(Game game, Rectangle? bounds, Color? color, bool doesTransform = false) : base(game)
     {
-        _bounds = bounds ?? Rectangle.Empty;
-        _color = color ?? Color.White;
+        Bounds = bounds ?? Rectangle.Empty;
+        Color = color ?? Color.White;
+        _doesTransform = doesTransform;
     }
 
     #endregion
 
-    #region Public Methods
+    #region DrawableGameComponent Methods
 
-    public void SetBounds(Rectangle bounds)
-    {
-        _bounds = bounds;
-    }
-
-    public void SetColor(Color color)
-    {
-        _color = color;
-    }
-
-    #endregion
-
-    #region Override Methods
-
+    /// <summary>
+    /// Initializes the background component, loading the necessary content for drawing.
+    /// </summary>
     protected override void LoadContent()
     {
         // Initialize the sprite batch and pixel texture for drawing
@@ -60,11 +61,16 @@ public class Background : DrawableGameComponent
         _pixel.SetData([Color.White]);
     }
 
+    /// <summary>
+    /// Draws the background rectangle with the specified color and bounds.
+    /// </summary>
+    /// <param name="gameTime">The game time snapshot for the current frame.</param>
     public override void Draw(GameTime gameTime)
     {
-        _spriteBatch.Begin();
+        if (_doesTransform) _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: GameData.TransformMatrix);
+        else _spriteBatch.Begin();
 
-        _spriteBatch.Draw(_pixel, _bounds, _color);
+        _spriteBatch.Draw(_pixel, Bounds, Color);
 
         _spriteBatch.End();
     }

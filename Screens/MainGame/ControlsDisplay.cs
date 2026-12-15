@@ -1,7 +1,10 @@
-using System;
-using System.Collections.Generic;
+using _2D_Satisfactory.Components;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace _2D_Satisfactory.Screens.MainGame;
 
@@ -10,17 +13,42 @@ namespace _2D_Satisfactory.Screens.MainGame;
 /// </summary>
 public class ControlsDisplay : DrawableGameComponent
 {
-    private SpriteBatch _spriteBatch;
-    private SpriteFont _font;
-    private List<string> _controlTexts;
-    private Func<ScreenManagerState> _getScreenState;
+    #region Constants
 
+    private const int WindowPadding = 12;
+    private const int ItemPadding = 8;
+    private static readonly Point TextPadding = new Point(4, 4);
+
+    #endregion
+
+    #region Private Fields
+
+    private SpriteBatch _spriteBatch;
+    private List<Background> _backgrounds;
+    private SpriteFont _font;
+    private Dictionary<string, string> _controlTexts;
+    private readonly Func<ScreenManagerState> _getScreenState;
+
+    #endregion
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the ControlsDisplay class with the specified game and a way to get the current state of the screen manager.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
+    /// <param name="getScreenState">Gets the current state of the screen manager.</param>
     public ControlsDisplay(Game game, Func<ScreenManagerState> getScreenState) : base(game)
     {
-        _controlTexts = [];
+        _controlTexts = new Dictionary<string, string>();
         _getScreenState = getScreenState;
+        _backgrounds = new List<Background>();
     }
-    
+
+    #endregion
+
+    #region DrawableGameComponent Methods
+
     /// <summary>
     /// Initializes the content required for the controls display, including the sprite batch and font used for rendering text. This method is called when the component is added to the game and prepares it for drawing control instructions on the screen.
     /// </summary>
@@ -36,20 +64,29 @@ public class ControlsDisplay : DrawableGameComponent
     /// <param name="gameTime">The current game time.</param>
     public override void Update(GameTime gameTime)
     {
-        _controlTexts = [];
+        _controlTexts.Clear();
         ControlType controlType = GameData.CurrentControlType;
 
-        _controlTexts.Add(GetEscText(controlType));
+        AddEscText(controlType);
 
         if (_getScreenState() == ScreenManagerState.Idle) 
+            _controlTexts["Move: "] = controlType == ControlType.Gamepad ? "Left Stick" : "WASD";
+
+        AddInteractionText(controlType);
+
+        AddCraftingMenuTexts(controlType);
+
+        _backgrounds.Clear();
+        for (int i = 0; i < _controlTexts.Count; i++)
         {
-            _controlTexts.Add(controlType == ControlType.Gamepad ? "Move: Left Stick" : "Move: WASD");
+            KeyValuePair<string, string> controlText = _controlTexts.ElementAt(i);
+            Vector2 textSize = _font.MeasureString(controlText.Key + controlText.Value);
+            Point backgroundSize = textSize.ToPoint() + TextPadding * 2;
+            Point backgroundLocation = new Point(WindowPadding, (int)GameData.ScreenSize.Y - WindowPadding - backgroundSize.Y * (i + 1) - ItemPadding * i);
+            Rectangle backgroundBounds = new Rectangle(backgroundLocation, backgroundSize);
+            _backgrounds.Add(new Background(Game, backgroundBounds, Color.Black * 0.5f));
+            _backgrounds[i].Initialize();
         }
-
-        string interactionControl = GetInteractionText(controlType);
-        if (interactionControl != null) _controlTexts.Add(interactionControl);
-
-        _controlTexts.AddRange(GetCraftingMenuTexts(controlType));
     }
 
     /// <summary>
@@ -60,21 +97,33 @@ public class ControlsDisplay : DrawableGameComponent
     {
         Update(gameTime);
 
+        _backgrounds.ForEach(background => background.Draw(gameTime));
+
         _spriteBatch.Begin();
 
-        Vector2 textPosition = new Vector2(10, GameData.ScreenSize.Y - 30);
-
-        foreach (string controlText in _controlTexts)
+        for (int i = 0; i < _controlTexts.Count; i++)
         {
-            Vector2 textSize = _font.MeasureString(controlText);
-            _spriteBatch.DrawString(_font, controlText, textPosition, Color.White);
-            textPosition = new Vector2(textPosition.X + textSize.X + 20, textPosition.Y);
+            KeyValuePair<string, string> controlText = _controlTexts.ElementAt(i);
+            Vector2 keyTextPosition = (_backgrounds[i].Bounds.Location + TextPadding).ToVector2();
+            _spriteBatch.DrawString(_font, controlText.Key, keyTextPosition, Color.White);
+            Vector2 keyTextSize = _font.MeasureString(controlText.Key);
+            Vector2 valueTextPosition = keyTextPosition + new Vector2(keyTextSize.X, 0);
+            _spriteBatch.DrawString(_font, controlText.Value, valueTextPosition, Color.Orange);
         }
         
         _spriteBatch.End();
     }
 
-    private string GetEscText(ControlType controlType)
+    #endregion
+
+    #region Private Methods
+
+    /// <summary>
+    /// Gets the control text for the escape (keyboard) or start (gamepad) button, which pauses the game, resumes the game, or closes the open menu depending on the current screen state.
+    /// </summary>
+    /// <param name="controlType">The control type the player is currently using.</param>
+    /// <returns>The control text for the escape or start button.</returns>
+    private void AddEscText(ControlType controlType)
     {
         string action = _getScreenState() switch
         {
@@ -83,51 +132,66 @@ public class ControlsDisplay : DrawableGameComponent
             _ => "Close Menu",
         };
         string actionKey = controlType == ControlType.Gamepad ? "Start" : "Esc";
-        return $"{action}: {actionKey}";
+        _controlTexts[$"{action}: "] = actionKey;
     }
 
-    private string GetInteractionText(ControlType controlType)
+    /// <summary>
+    /// Gets the control text for the interaction currently available to the player, such as mining or opening a machine menu.
+    /// </summary>
+    /// <param name="controlType">The control type the player is currently using.</param>
+    /// <returns>The control text for the interaction, or null if no interaction is available.</returns>
+    private void AddInteractionText(ControlType controlType)
     {
-        if (_getScreenState() != ScreenManagerState.Idle) return null;
+        if (_getScreenState() != ScreenManagerState.Idle) return;
 
         string actionKey = controlType == ControlType.Gamepad ? "X" : "E";
 
-        return GameData.PlayerInteraction switch
+        switch (GameData.PlayerInteraction)
         {
-            "handMineIronOre" => $"Mine: {actionKey}",
-            "openCraftingMenu" => $"Open Crafting Menu: {actionKey}",
-            "openAssemblerMenu" => $"Open Assembler Menu: {actionKey}",
-            _ => null,
-        };
+            case PlayerInteraction.HandMineIronOre: 
+                _controlTexts[$"Mine: "] = actionKey; 
+                break;
+            case PlayerInteraction.OpenCraftingMenu: 
+                _controlTexts[$"Open Crafting Menu: "] = actionKey; 
+                break;
+            case PlayerInteraction.OpenAssemblerMenu: 
+                _controlTexts[$"Open Assembler Menu: "] = actionKey; 
+                break;
+        }
     }
 
-    private List<string> GetCraftingMenuTexts(ControlType controlType)
+    /// <summary>
+    /// Gets the control texts for the crafting and assembler menus, such as changing the recipe, moving items, and crafting.
+    /// </summary>
+    /// <param name="controlType">The control type the player is currently using.</param>
+    /// <returns>The list of control texts, which is empty if neither menu is open.</returns>
+    private void AddCraftingMenuTexts(ControlType controlType)
     {
         if (
             _getScreenState() != ScreenManagerState.InAssemblerMenu && 
             _getScreenState() != ScreenManagerState.InCraftingMenu
-        ) return [];
-
-        List<string> controls = [];
+        ) return;
 
         string actionKey = controlType == ControlType.Gamepad ? "DPad Up/Down" : "W/S / Mouse";
-        controls.Add($"Change Recipe: {actionKey}");
+        _controlTexts[$"Change Recipe: "] = actionKey;
 
         actionKey = controlType == ControlType.Gamepad ? "DPad Left/Right" : "Left/Right Arrows / Mouse";
-        controls.Add($"Select Relevant Item: {actionKey}");
+        _controlTexts[$"Select Relevant Item: "] = actionKey;
 
         actionKey = controlType == ControlType.Gamepad ? "RB" : "Space / RMB";
-        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) controls.Add($"Move one item to Machine: {actionKey}");
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move one item to Machine: "] = actionKey;
 
         actionKey = controlType == ControlType.Gamepad ? "Y" : "Enter / LMB";
-        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) controls.Add($"Move all items to Machine: {actionKey}");
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move all items to Machine: "] = actionKey;
 
         actionKey = controlType == ControlType.Gamepad ? "B" : "Backspace / RMB";
-        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) controls.Add($"Move all outputs from Machine: {actionKey}");
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move all outputs from Machine: "] = actionKey;
 
         actionKey = controlType == ControlType.Gamepad ? "A" : "Space";
-        if (_getScreenState() == ScreenManagerState.InCraftingMenu) controls.Add($"Craft: {actionKey}");
+        if (_getScreenState() == ScreenManagerState.InCraftingMenu) _controlTexts["Craft: "] = actionKey;
 
-        return controls;
+        return;
     }
+
+    #endregion
 }

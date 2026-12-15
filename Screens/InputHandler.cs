@@ -1,6 +1,6 @@
-using _2D_Satisfactory.Components.CharacterClasses;
 using _2D_Satisfactory.ParticleClasses;
 using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -13,24 +13,28 @@ namespace _2D_Satisfactory.Screens;
 /// </summary>
 public class InputHandler : GameComponent
 {
-    #region Private Fields
+    #region Constants
 
     private const float ScrollZoomStep = 0.1f;
     private const float TriggerZoomSpeed = 1.5f;
+    private const double MiningSpeed = 0.5;
+
+    #endregion
+
+    #region Private Fields
 
     private double _interactionTimer;
-    private double _miningSpeed;
-    private HandMiningParticleSystem _miningParticles;
+    private readonly HandMiningParticleSystem _miningParticles;
     private bool _wasEscDown;
     
     private MouseState _previousMouseState;
     private KeyboardState _previousKeyboardState;
     private GamePadState _previousGamePadState;
 
-    private Func<ScreenManagerState> _getScreenState;
-    private Action<string> _handleOpenMenu;
-    private Action _handleToggleMusic;
-    private Action _handleEscPressed;
+    private readonly Func<ScreenManagerState> _getScreenState;
+    private readonly Action<string> _handleOpenMenu;
+    private readonly Action _handleToggleMusic;
+    private readonly Action _handleEscPressed;
 
     #endregion
 
@@ -41,10 +45,13 @@ public class InputHandler : GameComponent
     /// </summary>
     /// <param name="game">The game instance to which this input handler belongs.</param>
     /// <param name="miningParticles">The particle system used for hand mining effects.</param>
+    /// <param name="getScreenState">Gets the current state of the screen manager.</param>
+    /// <param name="onOpenMenu">Called with the machine id when the player opens a machine menu.</param>
+    /// <param name="onToggleMusic">Called when the player toggles the music.</param>
+    /// <param name="onEscPressed">Called when the player presses escape (keyboard) or start (gamepad).</param>
     public InputHandler(Game game, HandMiningParticleSystem miningParticles, Func<ScreenManagerState> getScreenState, Action<string> onOpenMenu, Action onToggleMusic, Action onEscPressed) : base(game)
     {
         _interactionTimer = 0f;
-        _miningSpeed = 0.5f;
         _miningParticles = miningParticles;
         _getScreenState = getScreenState;
         _handleOpenMenu = onOpenMenu;
@@ -54,7 +61,7 @@ public class InputHandler : GameComponent
 
     #endregion
 
-    #region Update
+    #region GameComponent Methods
     
     /// <summary>
     /// Updates the input handler, processing player movement and interactions based on keyboard and gamepad input.
@@ -96,8 +103,13 @@ public class InputHandler : GameComponent
 
     #endregion
 
-    #region Handle Escape
+    #region Private Methods
     
+    /// <summary>
+    /// Handles the escape (keyboard) and start (gamepad) buttons, notifying the screen manager once each time one of them is pressed.
+    /// </summary>
+    /// <param name="keyboardState">The current state of the keyboard.</param>
+    /// <param name="gamePadState">The current state of the gamepad.</param>
     private void HandleEsc(KeyboardState keyboardState, GamePadState gamePadState)
     {
         bool isEscDown = (keyboardState.IsKeyDown(Keys.Escape) && !_previousKeyboardState.IsKeyDown(Keys.Escape)) || 
@@ -108,14 +120,12 @@ public class InputHandler : GameComponent
         _wasEscDown = isEscDown;
     }
 
-    #endregion
-
-    #region Handle Movement
-    
     /// <summary>
     /// Handles player movement based on keyboard and gamepad input, updating the player's position and direction accordingly. It also checks for edge collisions to prevent the player from moving outside the game boundaries.
     /// </summary>
     /// <param name="gameTime">Provides a snapshot of timing values.</param>
+    /// <param name="keyboardState">The current state of the keyboard.</param>
+    /// <param name="gamePadState">The current state of the gamepad.</param>
     private void HandleMovement(GameTime gameTime, KeyboardState keyboardState, GamePadState gamePadState)
     {
         // Get Keyboard Input
@@ -147,50 +157,48 @@ public class InputHandler : GameComponent
             GameData.PlayerPosition += (characterDirection * GameData.PlayerSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds).ToPoint();
 
             // Update the player's direction based on the movement direction
-            if (Math.Abs(characterDirection.X) < Math.Abs(characterDirection.Y)) GameData.PlayerDirection = characterDirection.Y > 0 ? DirectionFrame.Down : DirectionFrame.Up;
-            else GameData.PlayerDirection = characterDirection.X > 0 ? DirectionFrame.Right : DirectionFrame.Left;
+            if (Math.Abs(characterDirection.X) < Math.Abs(characterDirection.Y)) GameData.PlayerDirection = characterDirection.Y > 0 ? CharacterDirectionFrame.Down : CharacterDirectionFrame.Up;
+            else GameData.PlayerDirection = characterDirection.X > 0 ? CharacterDirectionFrame.Right : CharacterDirectionFrame.Left;
         }
     }
 
-    #endregion
-
-    #region Handle Interaction
-    
     /// <summary>
     /// Handles player interactions based on keyboard and gamepad input, allowing the player to perform actions such as mining. The method checks for specific interaction keys and updates the player's inventory and particle effects accordingly.
     /// </summary>
     /// <param name="gameTime">Provides a snapshot of timing values.</param>
+    /// <param name="keyboardState">The current state of the keyboard.</param>
+    /// <param name="gamePadState">The current state of the gamepad.</param>
     private void HandleInteraction(GameTime gameTime, KeyboardState keyboardState, GamePadState gamePadState)
     {
         if (keyboardState.IsKeyDown(Keys.E) || gamePadState.IsButtonDown(Buttons.X))
         {
             switch (GameData.PlayerInteraction)
             {
-                case "handMineIronOre":
+                case PlayerInteraction.HandMineIronOre:
                     _interactionTimer += gameTime.ElapsedGameTime.TotalSeconds;
 
-                    if (_interactionTimer >= _miningSpeed)
+                    if (_interactionTimer >= MiningSpeed)
                     {
                         // Add iron ore to inventory
                         if (!GameData.PlayerInventory.ContainsKey("ironOre")) GameData.PlayerInventory["ironOre"] = 0;
                         GameData.PlayerInventory["ironOre"]++;
-                        _interactionTimer -= _miningSpeed;
+                        _interactionTimer -= MiningSpeed;
 
                         // Emit mining particles
                         var particleDisplacement = GameData.PlayerDirection switch
                         {
-                            DirectionFrame.Down => new Vector2(0, GameData.PlayerHitBox.Height * 0.75f),
-                            DirectionFrame.Left => new Vector2(-GameData.PlayerHitBox.Width * 0.75f, GameData.PlayerHitBox.Height * 0.25f),
-                            DirectionFrame.Right => new Vector2(GameData.PlayerHitBox.Width * 0.75f, GameData.PlayerHitBox.Height * 0.25f),
+                            CharacterDirectionFrame.Down => new Vector2(0, GameData.PlayerHitBox.Height * 0.75f),
+                            CharacterDirectionFrame.Left => new Vector2(-GameData.PlayerHitBox.Width * 0.75f, GameData.PlayerHitBox.Height * 0.25f),
+                            CharacterDirectionFrame.Right => new Vector2(GameData.PlayerHitBox.Width * 0.75f, GameData.PlayerHitBox.Height * 0.25f),
                             _ => Vector2.Zero
                         };
                         _miningParticles.PlaceParticles(GameData.PlayerHitBox.Center.ToVector2() + particleDisplacement);
                     }
                     break;
-                case "openCraftingMenu":
+                case PlayerInteraction.OpenCraftingMenu:
                     _handleOpenMenu("craftingBench");
                     break;
-                case "openAssemblerMenu":
+                case PlayerInteraction.OpenAssemblerMenu:
                     _handleOpenMenu("assembler");
                     break;
                 default:
@@ -200,10 +208,6 @@ public class InputHandler : GameComponent
         }
         else _interactionTimer = 0;
     }
-
-    #endregion
-
-    #region Handle Zoom
 
     /// <summary>
     /// Handles zooming the game world. The mouse scroll wheel zooms by a fixed step per notch, and the gamepad triggers zoom continuously while held (right zooms in, left zooms out).

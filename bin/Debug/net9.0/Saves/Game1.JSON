@@ -2,16 +2,16 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 582,
-    "Y": 217
+    "X": 71,
+    "Y": 98
   },
-  "PlayerDirection": 2,
+  "PlayerDirection": 1,
   "PlayerInventory": {
     "ironOre": 0,
-    "ironIngot": 0,
-    "ironPlate": 0,
+    "ironIngot": 2,
+    "ironPlate": 10,
     "ironRod": 0,
-    "screws": 0,
+    "screws": 16,
     "reinforcedIronPlate": 5
   },
   "Buildings": [
@@ -21,7 +21,7 @@
         "X": 30,
         "Y": 15
       },
-      "Orientation": "vertical"
+      "Orientation": 0
     },
     {
       "$type": "machine",
@@ -30,12 +30,12 @@
         {
           "Id": "ironPlate",
           "QuantityRequired": 6,
-          "QuantityAvailable": 4
+          "QuantityAvailable": 0
         },
         {
           "Id": "screws",
           "QuantityRequired": 12,
-          "QuantityAvailable": 16
+          "QuantityAvailable": 0
         }
       ],
       "Output": [
@@ -51,7 +51,7 @@
         "X": 40,
         "Y": 5
       },
-      "Orientation": "horizontal"
+      "Orientation": 0
     }
   ],
   "Zoom": 2.000001

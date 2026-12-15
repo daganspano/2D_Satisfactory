@@ -1,21 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using _2D_Satisfactory.Data;
 using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
-
-/// <summary>
-/// Delegate for updating the display information in the crafting screen. This delegate is used to pass the input items, output items, hits required, and hits completed to the CraftDisplay component, allowing it to update its visual representation based on the current crafting state.
-/// </summary>
-/// <param name="inputItems">The list of input items required for crafting.</param>
-/// <param name="outputItems">The list of output items produced by crafting.</param>
-/// <param name="hitsRequired">The number of hits required to complete the crafting.</param>
-/// <param name="hitsCompleted">The number of hits completed so far.</param>
-public delegate void UpdateDisplayInfoDelegate(List<Item> inputItems, List<Item> outputItems, int hitsRequired, int hitsCompleted);
 
 /// <summary>
 /// Represents the display component in the crafting screen that shows the input items, output items, and progress of the crafting process. This class handles the rendering of the crafting interface, including the background, labels, ingredient and result slots, and progress bar. It also manages the state of the crafting process by updating the display based on the provided input and output items, as well as the hits required and completed.
@@ -25,8 +17,8 @@ public class CraftDisplay : DrawableGameComponent
     #region Private Fields
 
     private SpriteBatch _spriteBatch;
-    private GetCraftingInfoDelegate _getCraftingInfo;
-    private MoveItemsDelegate _moveItems;
+    private readonly GetCraftingInfoDelegate _getCraftingInfo;
+    private readonly MoveItemsDelegate _moveItems;
 
     // background fields
     private Texture2D _pixel;
@@ -66,6 +58,8 @@ public class CraftDisplay : DrawableGameComponent
     /// Initializes a new instance of the <see cref="CraftDisplay"/> class with the specified game. The constructor sets up the necessary properties for the crafting display, including initializing the input and output item lists, hits required, and hits completed. It also prepares the display for rendering by setting up the background, arrow, ingredient, result, and progress bar bounds.
     /// </summary>
     /// <param name="game">The game instance that this craft display belongs to.</param>
+    /// <param name="getCraftingInfo">A delegate to get crafting information.</param>
+    /// <param name="moveItems">A delegate to handle moving items.</param>
     public CraftDisplay(Game game, GetCraftingInfoDelegate getCraftingInfo, MoveItemsDelegate moveItems) : base(game)
     {
         _getCraftingInfo = getCraftingInfo;
@@ -78,7 +72,7 @@ public class CraftDisplay : DrawableGameComponent
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
     /// <summary>
     /// Loads the content for the crafting display, including initializing the bounds for the display elements, creating the SpriteBatch, loading the pixel texture, loading the arrow texture, and setting up the label font and position. This method is called when the component is added to the game and is responsible for preparing the visual elements of the crafting display for rendering.
@@ -96,10 +90,14 @@ public class CraftDisplay : DrawableGameComponent
         
         // Initialize the label.
         _labelFont = Game.Content.Load<SpriteFont>("Orbitron-Regular");
-        Vector2 _labelSize = _labelFont.MeasureString(_labelText);
-        _labelPosition = new Vector2(_backgroundBounds.Center.X - _labelSize.X / 2, _backgroundBounds.Top + 10);
+        Vector2 labelSize = _labelFont.MeasureString(_labelText);
+        _labelPosition = new Vector2(_backgroundBounds.Center.X - labelSize.X / 2, _backgroundBounds.Top + 10);
     }
 
+    /// <summary>
+    /// Updates the crafting display with the latest crafting information. This method refreshes the recipe label, rebuilds the item components when the recipe's items change, and updates the quantities and progress shown.
+    /// </summary>
+    /// <param name="gameTime">The current game time.</param>
     public override void Update(GameTime gameTime)
     {
         // Get the updated crafting information from the delegate
@@ -180,6 +178,9 @@ public class CraftDisplay : DrawableGameComponent
         _progressBarBounds = new Rectangle(progressX, progressY, progressWidth, progressHeight);
     }
 
+    /// <summary>
+    /// Builds the ingredient and result item components for the current input and output items. The items are centered horizontally within the background, with the arrow placed between the ingredients and the results.
+    /// </summary>
     private void SetItems() 
     {
         // Set the padding and sizes, and get the total width of the items to center them
@@ -201,7 +202,7 @@ public class CraftDisplay : DrawableGameComponent
                 isVisible: true,
                 location,
                 ingredientSize,
-                iconIndex: Data.GetItem(_inputItems[i].Id).IconIndex,
+                iconIndex: Items.Get(_inputItems[i].Id).IconIndex,
                 numberOfItem: _inputItems[i].QuantityAvailable,
                 numberRequired: _inputItems[i].QuantityRequired
             );
@@ -228,7 +229,7 @@ public class CraftDisplay : DrawableGameComponent
                 isVisible: true,
                 location,
                 resultSize,
-                iconIndex: Data.GetItem(_outputItems[i].Id).IconIndex,
+                iconIndex: Items.Get(_outputItems[i].Id).IconIndex,
                 numberOfItem: _outputItems[i].QuantityAvailable,
                 numberRequired: null
             );
@@ -240,6 +241,9 @@ public class CraftDisplay : DrawableGameComponent
         }
     }
 
+    /// <summary>
+    /// Updates the ingredient and result item components with their current quantities. This method also handles the mouse, keyboard, and gamepad input used to move output items out of the machine.
+    /// </summary>
     private void UpdateItems()
     {
         for (int i = 0; i < _ingredientComponents.Count; i++)
@@ -307,6 +311,9 @@ public class CraftDisplay : DrawableGameComponent
         _arrow.SetData(data);
     }
 
+    /// <summary>
+    /// Draws the progress bar, filling it in proportion to the current crafting progress.
+    /// </summary>
     private void DrawProgressBar()
     {
         _spriteBatch.Draw(_pixel, _progressBarBounds, Color.White * 0.5f);

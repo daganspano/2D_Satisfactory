@@ -1,80 +1,17 @@
-using _2D_Satisfactory.Components.CharacterClasses;
-using Microsoft.Xna.Framework;
+using _2D_Satisfactory.Types;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace _2D_Satisfactory;
-
-/// <summary>
-/// Represents the data structure for saving and loading game state.
-/// </summary>
-public struct SaveData
-{
-    /// <summary>
-    /// The character selected by the player, represented as an integer identifier.
-    /// </summary>
-    public int Character { get; }
-
-    /// <summary>
-    /// The speed of the player character, represented as an integer value.
-    /// </summary>
-    public int PlayerSpeed { get; }
-
-    /// <summary>
-    /// The position of the player character in the game world, represented as a Point structure.
-    /// </summary>
-    public Point PlayerPosition { get; }
-
-    /// <summary>
-    /// The direction the player character is facing, represented as a DirectionFrame enumeration.
-    /// </summary>
-    public DirectionFrame PlayerDirection { get; }
-
-    /// <summary>
-    /// The inventory of the player character, represented as a dictionary mapping item names to their respective quantities.
-    /// </summary>
-    public Dictionary<string, int> PlayerInventory { get; }
-
-    /// <summary>
-    /// The list of buildings present in the game world, represented as a list of Building structures.
-    /// </summary>
-    public List<Building> Buildings { get; }
-
-    /// <summary>
-    /// The zoom level of the game world.
-    /// </summary>
-    public float Zoom { get; }
-
-    // Structs always have a parameterless constructor, which System.Text.Json prefers unless told otherwise.
-    [JsonConstructor]
-    public SaveData(
-        int character,
-        int playerSpeed,
-        Point playerPosition,
-        DirectionFrame playerDirection,
-        Dictionary<string, int> playerInventory,
-        List<Building> buildings,
-        float zoom
-    )
-    {
-        Character = character;
-        PlayerSpeed = playerSpeed;
-        PlayerPosition = playerPosition;
-        PlayerDirection = playerDirection;
-        PlayerInventory = playerInventory;
-        Buildings = buildings;
-        Zoom = zoom;
-    }
-}
 
 /// <summary>
 /// Provides functionality for saving and loading game state to and from a JSON file.
 /// </summary>
 public static class FileManager
 {
+    #region Private Fields
+
     /// <summary>
     /// The path to the save file where game state is stored. The save file is located in the "Saves" directory within the application's base directory and is named "Game1.JSON".
     /// </summary>
@@ -88,6 +25,10 @@ public static class FileManager
         WriteIndented = true,
         IncludeFields = true
     };
+
+    #endregion
+
+    #region Public Methods
 
     /// <summary>
     /// Loads the game state from the save file. If the save file does not exist, a FileNotFoundException is thrown. If deserialization fails, an InvalidOperationException is thrown. Returns a SaveData object containing the loaded game state.
@@ -124,4 +65,6 @@ public static class FileManager
     {
         return File.Exists(SavePath);
     }
+
+    #endregion
 }

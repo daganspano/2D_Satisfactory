@@ -1,3 +1,4 @@
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -12,14 +13,14 @@ public class RecipeSelector : DrawableGameComponent
 
     // Background Fields
     private Texture2D _pixel;
-    private Rectangle _backgroundBounds;
+    private readonly Rectangle _backgroundBounds;
 
     // Recipe Items Fields
     private int _selectedRecipeIndex;
     private int _hoveredRecipeIndex;
     private List<RecipeItem> _recipeItems;
-    private SetSelectedRecipeDelegate _setSelectedRecipe;
-    private GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
+    private readonly SetSelectedRecipeDelegate _setSelectedRecipe;
+    private readonly GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
 
     // Input Fields
     private MouseState _previousMouseState;
@@ -57,7 +58,7 @@ public class RecipeSelector : DrawableGameComponent
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
     
     /// <summary>
     /// Loads the content for the RecipeSelector component.
@@ -137,6 +138,10 @@ public class RecipeSelector : DrawableGameComponent
         }
     }
 
+    /// <summary>
+    /// Updates the hovered and selected recipes based on mouse input. The recipe under the mouse is selected when the left button is pressed; otherwise it is marked as hovered.
+    /// </summary>
+    /// <param name="mouseState">The current state of the mouse.</param>
     private void UpdateSelectedRecipeWithMouse(MouseState mouseState)
     {
         _hoveredRecipeIndex = -1;
@@ -154,47 +159,25 @@ public class RecipeSelector : DrawableGameComponent
         }
     }
 
+    /// <summary>
+    /// Updates the selected recipe based on keyboard and gamepad navigation, moving the selection up or down through the recipe list.
+    /// </summary>
     private void UpdateSelectedRecipeWithoutMouse()
     {
-        KeyboardState keyboardState = Keyboard.GetState();
-        GamePadState gamePadState = GamePad.GetState(PlayerIndex.One);
-
-        // Get whether keyboard is up (W or Shift + Tab) or down (S or Tab)
-        bool isWDown = keyboardState.IsKeyDown(Keys.W);
-        bool isSDown = keyboardState.IsKeyDown(Keys.S);
-        bool isTabDown = keyboardState.IsKeyDown(Keys.Tab);
-        bool isLeftShiftDown = keyboardState.IsKeyDown(Keys.LeftShift);
-
-        bool isKeyboardDown = (isTabDown && !isLeftShiftDown) || isSDown;
-        bool isKeyboardUp = (isTabDown && isLeftShiftDown) || isWDown;
-
-        // Get whether gamepad is up (DPad Up or Left Thumbstick Up) or down (DPad Down or Left Thumbstick Down)
-        Vector2 thumbStickDirection = gamePadState.ThumbSticks.Left;
-        bool isDPadDownDown = gamePadState.IsButtonDown(Buttons.DPadDown);
-        bool isDPadUpDown = gamePadState.IsButtonDown(Buttons.DPadUp);
-
-        bool isGamePadDown = isDPadDownDown || (thumbStickDirection.Y < 0);
-        bool isGamePadUp = isDPadUpDown || (thumbStickDirection.Y > 0);
-
-        // Combine
-        bool isDown = isKeyboardDown || isGamePadDown;
-        bool isUp = isKeyboardUp || isGamePadUp;
-
-        // Update index
-        if (isDown && !_wasPreviouslyDown)
+        if (
+            MenuNavigation.TryMoveIndex(
+                index: ref _selectedRecipeIndex, 
+                itemCount: _recipeItems.Count, 
+                previousKey: Keys.W, 
+                nextKey: Keys.S, 
+                isHorizontal: false, 
+                wasPreviouslyPrevious: ref _wasPreviouslyUp, 
+                wasPreviouslyNext: ref _wasPreviouslyDown
+            )
+        )
         {
-            _selectedRecipeIndex = (_selectedRecipeIndex + 1) % _recipeItems.Count;
             _setSelectedRecipe(_selectedRecipeIndex);
         }
-        else if (isUp && !_wasPreviouslyUp)
-        {
-            _selectedRecipeIndex = (_selectedRecipeIndex - 1 + _recipeItems.Count) % _recipeItems.Count;
-            _setSelectedRecipe(_selectedRecipeIndex);
-        }
-
-        // Set previous state for next update
-        _wasPreviouslyDown = isDown;
-        _wasPreviouslyUp = isUp;
     }
 
     #endregion

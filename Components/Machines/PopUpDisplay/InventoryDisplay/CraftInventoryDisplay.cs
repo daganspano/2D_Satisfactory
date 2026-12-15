@@ -1,15 +1,29 @@
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 
+/// <summary>
+/// Represents a display component for showing the player's crafting inventory in the game.
+/// </summary>
 public class CraftInventoryDisplay : DrawableGameComponent
 {
-    private SpriteBatch _spriteBatch;
-    private Background _background;
-    private RelevantItems _relevantItems;
-    private SpriteFont _font;
+    #region Private Fields
 
+    private readonly Background _background;
+    private readonly RelevantItems _relevantItems;
+
+    #endregion
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CraftInventoryDisplay"/> class with the specified parameters.
+    /// </summary>
+    /// <param name="game">The game instance to which this component belongs.</param>
+    /// <param name="bounds">The bounds of the inventory display.</param>
+    /// <param name="padding">The padding inside the inventory display.</param>
+    /// <param name="getCraftingInfo">A delegate to get crafting information.</param>
+    /// <param name="moveItems">A delegate to handle moving items.</param>
     public CraftInventoryDisplay(Game game, Rectangle bounds, int padding, GetCraftingInfoDelegate getCraftingInfo, MoveItemsDelegate moveItems) : base(game)
     {
         _background = new Background(game, bounds, Color.Black * 0.8f);
@@ -22,26 +36,35 @@ public class CraftInventoryDisplay : DrawableGameComponent
         );
     }
 
+    #endregion
+
+    #region DrawableGameComponent Methods
+
+    /// <summary>
+    /// Loads the content for the inventory display, including the background, relevant items, and font.
+    /// </summary>
     protected override void LoadContent()
-    {
-        // Load SpriteBatch
-        _spriteBatch = new SpriteBatch(Game.GraphicsDevice);
-        
+    {        
         // Load background
         _background.Initialize();
 
         // Load relevant items
         _relevantItems.Initialize();
-        
-        // Load font
-        _font = Game.Content.Load<SpriteFont>("Orbitron-Regular");
     }
 
+    /// <summary>
+    /// Updates the state of the inventory display, including the relevant items, based on the game time.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Update(GameTime gameTime)
     {
         _relevantItems.Update(gameTime);
     }
 
+    /// <summary>
+    /// Draws the inventory display, including the background and relevant items, based on the game time.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Draw(GameTime gameTime)
     {
         // Draw background
@@ -49,12 +72,7 @@ public class CraftInventoryDisplay : DrawableGameComponent
 
         // Draw relevant items
         _relevantItems.Draw(gameTime);
-
-        DrawAllItems();
     }
 
-    private void DrawAllItems()
-    {
-        
-    }
+    #endregion
 }

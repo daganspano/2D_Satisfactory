@@ -1,39 +1,66 @@
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
 
 namespace _2D_Satisfactory;
-
-/// <summary>
-/// Represents the different states of the game for music playback purposes.
-/// </summary>
-public enum SongState
-{
-    TitleScreen,
-    MainGame
-}
-
-/// <summary>
-/// Manages the different screens in the game, handling transitions and updates between them.
-/// </summary>
-/// <param name="state">The new state of the music player.</param>
-public delegate void setMusicPlayerStateDelegate(SongState state);
 
 /// <summary>
 /// A game component that manages background music for the game.
 /// </summary>
 public class MusicPlayer : GameComponent
 {
+    #region Private Fields
+
     private SongCollection _gameMusic;
     private Song _titleScreenMusic;
     private SongState _currentState;
     private SongState _previousState;
 
+    #endregion
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the MusicPlayer class, setting up the music for the game based on the provided game instance.
+    /// </summary>
+    /// <param name="game">The game instance to which this music player belongs.</param>
     public MusicPlayer(Game game) : base(game)
     {
         _currentState = SongState.TitleScreen;
         _previousState = SongState.TitleScreen;
+    }
 
+    #endregion
+
+    #region Public Methods
+
+    /// <summary>
+    /// Sets the current state of the game, which determines which music to play.
+    /// </summary>
+    /// <param name="state">The new state of the game.</param>
+    public void SetState(SongState state)
+    {
+        _currentState = state;
+    }
+
+    /// <summary>
+    /// Toggles the music playback between playing and paused states.
+    /// </summary>
+    public void ToggleMusic()
+    {
+        if (MediaPlayer.State == MediaState.Playing) MediaPlayer.Pause();
+        else if (MediaPlayer.State == MediaState.Paused) MediaPlayer.Resume();
+    }
+
+    #endregion
+
+    #region GameComponent Methods
+
+    /// <summary>
+    /// Initializes the music player, loading the necessary music content and starting playback based on the current game state.
+    /// </summary>
+    public override void Initialize()
+    {
         // Load the music content
         _titleScreenMusic = Game.Content.Load<Song>("AutomatedDawn");
         Song song2 = Game.Content.Load<Song>("AssemblyLineTrance");
@@ -49,21 +76,6 @@ public class MusicPlayer : GameComponent
         MediaPlayer.IsRepeating = true;
         MediaPlayer.Volume = 0.08f;
         MediaPlayer.Play(_titleScreenMusic);
-    }
-
-    /// <summary>
-    /// Sets the current state of the game, which determines which music to play.
-    /// </summary>
-    /// <param name="state">The new state of the game.</param>
-    public void SetState(SongState state)
-    {
-        _currentState = state;
-    }
-
-    public void ToggleMusic()
-    {
-        if (MediaPlayer.State == MediaState.Playing) MediaPlayer.Pause();
-        else if (MediaPlayer.State == MediaState.Paused) MediaPlayer.Resume();
     }
 
     /// <summary>
@@ -90,4 +102,6 @@ public class MusicPlayer : GameComponent
             _previousState = _currentState;
         }
     }
+
+    #endregion
 }

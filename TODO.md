@@ -4,17 +4,16 @@
 
 ### Clean-up
 
+Refer to [CleanUp.md](CleanUp.md)
+
 - Go through each file cleaning up the code to create a more organized view when making improvements.
-  - regions
-  - comments
-  - get rid of delegates
-  - duplicated code
-
-### [Control Display](Screens\MainGame\ControlsDisplay.cs)
-
-Refer to [InputHandler.cs](Screens\MainGame\InputHandler.cs), [ButtonGroup.cs](Components\ButtonClasses\ButtonGroup.cs), [Button.cs](Components\ButtonClasses\Button.cs), [CraftButton.cs](Screens\Crafting\CraftButton.cs), [RecipeSelector.cs](Screens\Crafting\RecipeSelector\RecipeSelector.cs), [MusicPlayer.cs](MusicPlayer.cs), and [ScreenManager.cs](Screens\ScreenManager.cs).
-
-- Improve UI/UX (text background).
+  - `using` statements are in alphabetical order.
+  - All constants at top and not in constructors or methods.
+  - Private fields are readonly if not changed.
+  - Has regions for Private Fields, Public Properties, Constructors, Public Methods, DrawableGameComponent/GameComponent Methods, Private Methods if in class.
+  - Has comments for public properties, constructors, and methods.
+  - Has no delegates.
+  - Has no duplicate code.
 
 ---
 

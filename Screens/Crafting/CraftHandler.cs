@@ -1,7 +1,9 @@
+using _2D_Satisfactory.Data;
+using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using _2D_Satisfactory.Screens.MainGame;
-using Microsoft.Xna.Framework;
 
 namespace _2D_Satisfactory.Screens.Crafting;
 
@@ -10,23 +12,31 @@ namespace _2D_Satisfactory.Screens.Crafting;
 /// </summary>
 public class CraftHandler : GameComponent
 {
+    #region Constants
+
+    private const double HitSpeed = 0.25;
+    private const double CompleteHoldDuration = 0.1;
+
+    #endregion
+
     #region Private Fields
 
-    private List<Recipe> _recipes;
+    private readonly List<Recipe> _recipes;
     private Recipe _selectedRecipe;
-    private List<Recipe.Item> _inputItems;
-    private List<Recipe.Item> _outputItems;
+    private readonly List<Recipe.Item> _inputItems;
+    private readonly List<Recipe.Item> _outputItems;
     private bool _isCrafting;
     private int _hitsCompleted;
     private double _hitTimer;
-    private static double _hitSpeed = 0.25;
     private double _completeHoldTimer;
-    private static double _completeHoldDuration = 0.1;
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>
+    /// Gets the list of recipes that can be crafted at the crafting bench.
+    /// </summary>
     public List<Recipe> Recipes => _recipes;
 
     #endregion
@@ -34,13 +44,12 @@ public class CraftHandler : GameComponent
     #region Constructor
 
     /// <summary>
-    /// Initializes a new instance of the CraftHandler class with the specified game and display update delegate.
+    /// Initializes a new instance of the CraftHandler class with the specified game.
     /// </summary>
     /// <param name="game">The game instance.</param>
-    /// <param name="updateDisplayInfo">The delegate used to update the crafting display.</param>
     public CraftHandler(Game game) : base(game)
     {
-        _recipes = Data.GetRecipesForMachine("bench");
+        _recipes = Data.Recipes.GetForMachine("bench");
         _selectedRecipe = _recipes[0];
         _inputItems = new List<Recipe.Item>();
         _outputItems = new List<Recipe.Item>();
@@ -74,6 +83,11 @@ public class CraftHandler : GameComponent
         _completeHoldTimer = 0;
     }
 
+    /// <summary>
+    /// Sets the selected recipe to the recipe at the specified index. If the recipe changes, crafting is stopped and its progress is reset.
+    /// </summary>
+    /// <param name="recipeIndex">The index of the recipe in the list of crafting bench recipes.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown if the recipe index is outside the list of recipes.</exception>
     public void SetSelectedRecipe(int recipeIndex)
     {
         if (recipeIndex < 0 || recipeIndex >= _recipes.Count) throw new ArgumentOutOfRangeException(nameof(recipeIndex), "Invalid recipe index.");
@@ -86,8 +100,16 @@ public class CraftHandler : GameComponent
         _completeHoldTimer = 0;
     }
 
+    /// <summary>
+    /// Gets the index of the selected recipe in the list of crafting bench recipes.
+    /// </summary>
+    /// <returns>The index of the selected recipe.</returns>
     public int GetSelectedRecipeIndex() => _recipes.IndexOf(_selectedRecipe);
 
+    /// <summary>
+    /// Gets the current crafting information for the selected recipe.
+    /// </summary>
+    /// <returns>The plural name of the selected recipe, its input items, its output items, and the crafting progress from 0 to 1.</returns>
     public (string pluralRecipeName, List<Recipe.Item> inputItems, List<Recipe.Item> outputItems, float progress) GetCraftingInfo()
     {
         float progress = _completeHoldTimer > 0 ? 1f : _hitsCompleted / (_selectedRecipe.Hits ?? 1f);
@@ -96,7 +118,7 @@ public class CraftHandler : GameComponent
 
     #endregion
 
-    #region Override Methods
+    #region GameComponent Methods
 
     /// <summary>
     /// Updates the crafting process based on the elapsed game time. If crafting is active, it checks for item availability, increments the hit timer, and processes completed hits to update the player's inventory accordingly.
@@ -124,7 +146,7 @@ public class CraftHandler : GameComponent
         
             _hitTimer += gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (_hitTimer >= _hitSpeed)
+            if (_hitTimer >= HitSpeed)
             {
                 _hitsCompleted++;
                 _hitTimer = 0;
@@ -150,7 +172,7 @@ public class CraftHandler : GameComponent
                     }
                     
                     _hitsCompleted = 0;
-                    _completeHoldTimer = _completeHoldDuration;
+                    _completeHoldTimer = CompleteHoldDuration;
                 }
             }
         }
@@ -160,13 +182,16 @@ public class CraftHandler : GameComponent
 
     #region Private Methods
 
+    /// <summary>
+    /// Rebuilds the input and output item lists for the selected recipe, using the player's inventory for the available quantities.
+    /// </summary>
     private void SetRecipeItems()
     {
         // Set input items
         _inputItems.Clear();
         foreach (Recipe.Item recipeItem in _selectedRecipe.Input)
         {
-            Item item = Data.GetItem(recipeItem.Id);
+            Item item = Items.Get(recipeItem.Id);
             _inputItems.Add(new Recipe.Item
             (
                 item.Id,
@@ -179,7 +204,7 @@ public class CraftHandler : GameComponent
         _outputItems.Clear();
         foreach (Recipe.Item recipeItem in _selectedRecipe.Output)
         {
-            Item item = Data.GetItem(recipeItem.Id);
+            Item item = Items.Get(recipeItem.Id);
             _outputItems.Add(new Recipe.Item
             (
                 item.Id,
@@ -189,6 +214,9 @@ public class CraftHandler : GameComponent
         }
     }
 
+    /// <summary>
+    /// Updates the available quantities of the input and output items to match the player's inventory.
+    /// </summary>
     private void SyncQuantitiesWithInventory()
     {
         foreach (Recipe.Item item in _inputItems)

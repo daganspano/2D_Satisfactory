@@ -1,3 +1,4 @@
+using _2D_Satisfactory.Data;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -8,13 +9,27 @@ namespace _2D_Satisfactory.Screens.MainGame;
 /// </summary>
 public class InventoryDisplay : DrawableGameComponent
 {
+    #region Private Fields
+
     private SpriteBatch _spriteBatch;
     private SpriteFont _font;
 
+    #endregion
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the InventoryDisplay class with the specified game.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
     public InventoryDisplay(Game game) : base(game)
     {
     }
-    
+
+    #endregion
+
+    #region DrawableGameComponent Methods
+
     /// <summary>
     /// Loads the content required for the inventory display, including the sprite batch and font.
     /// </summary>
@@ -39,10 +54,12 @@ public class InventoryDisplay : DrawableGameComponent
             if (item.Value > 0)
             {
                 inventoryPosition.Y += 30;
-                _spriteBatch.DrawString(_font, $"   {Data.GetItem(item.Key).Name}: {item.Value}", inventoryPosition, Color.White);
+                _spriteBatch.DrawString(_font, $"   {Items.Get(item.Key).Name}: {item.Value}", inventoryPosition, Color.White);
             }
         }
 
         _spriteBatch.End();
     }
+
+    #endregion
 }

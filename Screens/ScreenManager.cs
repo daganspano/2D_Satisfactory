@@ -1,12 +1,13 @@
+using _2D_Satisfactory.Components;
+using _2D_Satisfactory.Screens.AssemblerClasses;
+using _2D_Satisfactory.Screens.Crafting;
 using _2D_Satisfactory.Screens.MainGame;
 using _2D_Satisfactory.Screens.Title;
 using _2D_Satisfactory.Screens.WinScreenClasses;
-using _2D_Satisfactory.Screens.Crafting;
-using _2D_Satisfactory.Screens.AssemblerClasses;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens;
 
@@ -39,13 +40,16 @@ public class ScreenManager : DrawableGameComponent
     #region Private Fields
 
     private Dictionary<string, Screen> _screens = new Dictionary<string, Screen>();
-    private InputHandler _inputHandler;
-    private setMusicPlayerStateDelegate _setMusicPlayerState;
+    private readonly InputHandler _inputHandler;
+    private readonly Action<SongState> _setMusicPlayerState;
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>
+    /// Gets the current state of the screen manager, which determines the screens that are updated and drawn.
+    /// </summary>
     public ScreenManagerState State { get; private set; }
 
     #endregion
@@ -57,7 +61,8 @@ public class ScreenManager : DrawableGameComponent
     /// </summary>
     /// <param name="game">The game instance.</param>
     /// <param name="onMusicPlayerStateChange">The delegate to set the music player state.</param>
-    public ScreenManager(Game game, setMusicPlayerStateDelegate onMusicPlayerStateChange, Action onToggleMusic) : base(game)
+    /// <param name="onToggleMusic">The action to toggle music playback.</param>
+    public ScreenManager(Game game, Action<SongState> onMusicPlayerStateChange, Action onToggleMusic) : base(game)
     {
         SetScreens(game);
 
@@ -77,7 +82,7 @@ public class ScreenManager : DrawableGameComponent
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
     /// <summary>
     /// Loads the content for all screens managed by the ScreenManager.
@@ -111,6 +116,10 @@ public class ScreenManager : DrawableGameComponent
 
     #region Private Methods
 
+    /// <summary>
+    /// Creates all of the screens managed by the ScreenManager.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
     private void SetScreens(Game game)
     {
         _screens = new Dictionary<string, Screen>()
@@ -139,6 +148,10 @@ public class ScreenManager : DrawableGameComponent
         };
     }
 
+    /// <summary>
+    /// Gets the screens that should be updated for the current state.
+    /// </summary>
+    /// <returns>The list of screens to update.</returns>
     private List<Screen> GetScreensToUpdate()
     {
         switch (State)
@@ -158,6 +171,10 @@ public class ScreenManager : DrawableGameComponent
         }
     }
 
+    /// <summary>
+    /// Gets the screens that should be drawn for the current state, in the order they are drawn.
+    /// </summary>
+    /// <returns>The list of screens to draw.</returns>
     private List<Screen> GetScreensToDraw()
     {
         switch (State)
@@ -177,6 +194,10 @@ public class ScreenManager : DrawableGameComponent
         }
     }
 
+    /// <summary>
+    /// Starts a new game or loads the existing game, then switches to the main game screen and its music.
+    /// </summary>
+    /// <param name="isNew">Indicates whether to start a new game (true) or load the existing game (false).</param>
     private void HandleStart(bool isNew = false)
     {
         if (isNew) GameData.NewGame();
@@ -188,6 +209,10 @@ public class ScreenManager : DrawableGameComponent
         _setMusicPlayerState(SongState.MainGame);
     }
 
+    /// <summary>
+    /// Opens the menu of the specified machine.
+    /// </summary>
+    /// <param name="machine">The id of the machine whose menu should be opened.</param>
     private void HandleOpenMenu(string machine)
     {
         if (machine == "craftingBench") State = ScreenManagerState.InCraftingMenu;
@@ -195,12 +220,19 @@ public class ScreenManager : DrawableGameComponent
         else State = ScreenManagerState.Idle;
     }
 
+    /// <summary>
+    /// Pauses the game when it is idle; otherwise resumes the game or closes the open menu. Nothing happens at the title screen.
+    /// </summary>
     private void HandleEscPressed()
     {
         if (State == ScreenManagerState.Idle) State = ScreenManagerState.Paused;
         else if (State != ScreenManagerState.AtTitleScreen) State = ScreenManagerState.Idle;
     }
 
+    /// <summary>
+    /// Saves the game and exits to the desktop or to the title screen.
+    /// </summary>
+    /// <param name="toDesktop">Indicates whether to exit to the desktop (true) or to the menu (false).</param>
     private void HandleExitGame(bool toDesktop)
     {
         GameData.SaveGame();

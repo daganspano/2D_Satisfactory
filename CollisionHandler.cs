@@ -1,7 +1,6 @@
-using System;
+using _2D_Satisfactory.Screens.MainGame;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
-using _2D_Satisfactory.Screens.MainGame;
 
 namespace _2D_Satisfactory;
 
@@ -10,6 +9,12 @@ namespace _2D_Satisfactory;
 /// </summary>
 public static class CollisionHandler
 {
+    /// <summary>
+    /// Checks for collisions between a character's hit box and the edges of the game screen based on the provided direction vector. It also checks for collisions with other objects in the game world.
+    /// </summary>
+    /// <param name="hitBox">The hit box of the character.</param>
+    /// <param name="direction">The direction vector indicating the character's movement direction.</param>
+    /// <returns>A list of strings representing the edges or objects with which the character is colliding.</returns>
     public static List<string> CheckCollisions(Rectangle hitBox, Vector2 direction)
     {
         return
@@ -45,6 +50,12 @@ public static class CollisionHandler
         return collisions;
     }
 
+    /// <summary>
+    /// Checks for collisions between a character's hit box and other objects in the game world based on the provided direction vector.
+    /// </summary>
+    /// <param name="hitBox">The hit box of the character.</param>
+    /// <param name="direction">The direction vector indicating the character's movement direction.</param>
+    /// <returns>A list of strings representing the objects with which the character is colliding.</returns>
     public static List<string> CheckObjectCollisions(Rectangle hitBox, Vector2 direction)
     {
         List<string> collisions = new List<string>();

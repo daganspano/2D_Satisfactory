@@ -1,31 +1,43 @@
 using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 
-namespace _2D_Satisfactory.Components.CharacterClasses;
+namespace _2D_Satisfactory.Components;
 
 /// <summary>
 /// Represents a character in the game, handling its movement, animation, and rendering.
 /// </summary>
 public abstract class Character : DrawableGameComponent
 {
+    #region Constants
+
+    private const int CharactersPerRow = 4;
+    private const float DefaultScale = 1f;
+    private static readonly Point SourceLocationStart = new Point(1, 2);
+    private static readonly Point CharacterAtlasSize = new Point(126, 104);
+    private const int FrameWidth = 18;
+    private const int FrameHeight = 26;
+
+    #endregion
+
     #region Private Fields
 
     private SpriteBatch _spriteBatch;
     private Texture2D _texture;
     private Rectangle _sourceRectangle;
-    private readonly Point _character;
+    private Point _character;
     private int _speed;
     private AnimationFrame _animationFrame;
-    private DirectionFrame _directionFrame;
+    private CharacterDirectionFrame _directionFrame;
     private AnimationFrame _previousAnimationFrame;
     private double _animationTimer;
     private double _animationSpeed;
 
     #endregion
 
-    #region Protected Fields
+    #region Protected Properties
 
     /// <summary>
     /// Gets or sets the position of the character in the game world. This property is used to determine where the character is drawn on the screen and can be modified to move the character around the game environment.
@@ -35,12 +47,12 @@ public abstract class Character : DrawableGameComponent
     /// <summary>
     /// Gets or sets the scale the character is drawn at, applied around the center of the sprite.
     /// </summary>
-    protected float Scale { get; set; } = 1f;
+    protected float Scale { get; set; }
 
     /// <summary>
     /// Gets or sets the current animation frame of the character. This property is used to determine which frame of the character's animation should be displayed, allowing for smooth transitions between different states such as running, walking, or standing still.
     /// </summary>
-    protected DirectionFrame DirectionFrame
+    protected CharacterDirectionFrame Direction
     {
         get => _directionFrame;
         set => _directionFrame = value;
@@ -56,6 +68,10 @@ public abstract class Character : DrawableGameComponent
     /// </summary>
     protected bool WasMoving { get; set; }
 
+    #endregion
+
+    #region Public Properties
+
     /// <summary>
     /// Gets or sets the speed of the character. This property controls how fast the character moves within the game world and can be adjusted to create different movement dynamics. Changing the speed also affects the animation speed, ensuring that the character's visual representation matches its movement rate.
     /// </summary>
@@ -65,8 +81,17 @@ public abstract class Character : DrawableGameComponent
         set 
         {
             _speed = value;
-            _animationSpeed = 0.2 * 100 / 140 * Math.Sqrt(140.0 / _speed);
+            SetAnimationSpeed();
         }
+    }
+
+    /// <summary>
+    /// Gets or sets the index of the character within the character atlas. This property is used to determine which character sprite to display, allowing for multiple characters to be represented using a single texture atlas. The index is calculated based on the character's position in the atlas grid.
+    /// </summary>
+    public int CharacterIndex
+    {
+        get => _character.Y * CharactersPerRow + _character.X;
+        set => _character = new Point(value % CharactersPerRow, value / CharactersPerRow);
     }
 
     #endregion
@@ -77,20 +102,21 @@ public abstract class Character : DrawableGameComponent
     /// Initializes a new instance of the Character class with the specified game context and character index. This constructor sets up the character's initial state, including its position, animation frame, direction, and speed. It also calculates the animation speed based on the character's movement speed to ensure smooth animations during gameplay.
     /// </summary>
     /// <param name="game">The game instance that this character belongs to.</param>
-    /// <param name="character">The index of the character, used to determine its initial frame and position.</param>
-    protected Character(Game game, int character) : base(game)
+    /// <param name="characterIndex">The index of the character, used to determine its initial frame and position.</param>
+    protected Character(Game game, int characterIndex) : base(game)
     {
         _sourceRectangle = new Rectangle(Point.Zero, GameData.PlayerHitBox.Size);
-        _character = new Point(character % 4, character / 4);
+        CharacterIndex = characterIndex;
         _animationFrame = AnimationFrame.Stationary;
-        _directionFrame = DirectionFrame.Down;
+        _directionFrame = CharacterDirectionFrame.Down;
         _animationTimer = 0;
-        _animationSpeed = 0.2 * 100 / 140 * Math.Sqrt(140.0 / _speed);
+        SetAnimationSpeed();
+        Scale = DefaultScale;
     }
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
     /// <summary>
     /// Loads the content required for rendering the character, including the sprite batch, texture, and sound effect. This method initializes the necessary resources for drawing the character on the screen and playing walking sounds.
@@ -128,7 +154,7 @@ public abstract class Character : DrawableGameComponent
         // _spriteBatch.Draw(pixel, new Rectangle(Position.ToPoint(), GameData.PlayerHitBox.Size), Color.White * 0.4f);
 
         // Character
-        Vector2 origin = _sourceRectangle.Size.ToVector2() / 2f;
+        Vector2 origin = _sourceRectangle.Size.ToVector2() * 0.5f;
         _spriteBatch.Draw(_texture, Position + origin, _sourceRectangle, Color.White, 0f, origin, Scale, SpriteEffects.None, 0f);
 
         _spriteBatch.End();
@@ -137,6 +163,14 @@ public abstract class Character : DrawableGameComponent
     #endregion
     
     #region Private Methods
+
+    /// <summary>
+    /// Sets the animation speed based on the character's movement speed. This method calculates the appropriate animation speed to ensure that the character's animations are synchronized with its movement, providing a smooth visual experience during gameplay.
+    /// </summary>
+    private void SetAnimationSpeed()
+    {
+        _animationSpeed = 0.2 * 100 / 140 * Math.Sqrt(140.0 / _speed);
+    }
     
     /// <summary>
     /// Updates the animation frame of the character based on its movement state and elapsed game time. This method handles the logic for transitioning between different animation frames, ensuring that the character's visual representation reflects its current movement status. It also manages the timing of frame changes to create smooth animations during gameplay.
@@ -180,11 +214,9 @@ public abstract class Character : DrawableGameComponent
     /// </summary>
     private void UpdateSourceRectangle()
     {
-        Point start = new Point(1, 2);
-        Point character = new Point(126, 104) * _character;
-        Point frame = new Point(18 * (int)_animationFrame, 26 * (int)_directionFrame);
+        Point frame = new Point(FrameWidth * (int)_animationFrame, FrameHeight * (int)_directionFrame);
 
-        _sourceRectangle.Location = start + character + frame;
+        _sourceRectangle.Location = SourceLocationStart + CharacterAtlasSize * _character + frame;
     }
     
     #endregion
