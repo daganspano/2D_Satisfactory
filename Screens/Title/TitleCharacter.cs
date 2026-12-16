@@ -113,7 +113,7 @@ public class TitleCharacter : Character
         }
 
         // Bounce off edges of the screen
-        List<string> collisions = CollisionHandler.CheckEdgeCollisions(HitBox, _direction);
+        List<string> collisions = CollisionHandler.CheckEdgeCollisions(HitBox, _direction, GameData.ScreenSize);
         if (collisions.Contains("x")) _direction.X = -_direction.X;
         if (collisions.Contains("y")) _direction.Y = -_direction.Y;
 

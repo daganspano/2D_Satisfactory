@@ -40,6 +40,11 @@ public static class GameData
     /// </summary>
     public static Vector2 ScreenSize { get; set; } = Vector2.Zero;
 
+    /// <summary>
+    /// The size of the game world in world pixels, set by the tilemap when the map is loaded. The world is drawn zoomed and centered on the player, so this is unrelated to <see cref="ScreenSize"/>.
+    /// </summary>
+    public static Vector2 WorldSize { get; set; } = Vector2.Zero;
+
     public static List<Rectangle> ObjectHitBoxes { get; set; } = new List<Rectangle>();
 
     public static List<Building> Buildings { get; set; } = new List<Building>();
@@ -158,7 +163,8 @@ public static class GameData
     {
         Character = 12;
         PlayerSpeed = 200;
-        PlayerPosition = (0.5f * ScreenSize).ToPoint();
+        // Center the hit box on the map, not its top-left corner
+        PlayerPosition = (0.5f * (WorldSize - SpriteSize.ToVector2())).ToPoint();
         PlayerDirection = CharacterDirectionFrame.Down;
         PlayerInventory = new Dictionary<string, int>();
         Zoom = DefaultZoom;

@@ -99,6 +99,7 @@ public class Tilemap: DrawableGameComponent
         SetMap();
 
         _mapSize = new Point(_map[0].Length, _map.Length);
+        GameData.WorldSize = (_mapSize * TileSize).ToVector2();
     }
 
     /// <summary>
