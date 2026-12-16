@@ -16,7 +16,7 @@ public class Assembler : DrawableBuilding
     private const string AtlasFile = "assembler_atlas";
     private const PlayerInteraction Interaction = PlayerInteraction.OpenAssemblerMenu;
     private const double AnimationSpeed = 0.1;
-    private static readonly Point BaseSize = new Point(4, 4) * TileSize;
+    private static readonly Point BaseSize = new Point(4) * TileSize;
     private static readonly Point SpriteSize = new Point(64, 80);
     private static readonly Vector2 SpriteHeightOffset = (SpriteSize - BaseSize).ToVector2();
 

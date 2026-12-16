@@ -16,7 +16,7 @@ public class Tilemap: DrawableGameComponent
 {
     #region Constants
 
-    private static readonly Point TileSize = new Point(16, 16);
+    private static readonly Point TileSize = new Point(16);
     private static readonly Point AtlasDimensions = new Point(5, 1);
     private static readonly List<int> IronOreDepositTileIndices = [ 4 ];
     private static readonly Matrix TitleScreenTransformMatrix = Matrix.CreateScale(2f, 2f, 1f);

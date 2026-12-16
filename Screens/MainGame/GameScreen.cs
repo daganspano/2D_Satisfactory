@@ -1,6 +1,7 @@
 using _2D_Satisfactory.Components;
 using _2D_Satisfactory.Components.Machines;
 using _2D_Satisfactory.ParticleClasses;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -43,7 +44,6 @@ public class GameScreen : Screen
         Components.Add(MiningParticles);
         Components.Add(new Player(game));
         Components.Add(new ControlsDisplay(game, getScreenState));
-        Components.Add(new InventoryDisplay(game));
         Components.Add(new ProcessHandler(game));
     }
 

@@ -39,8 +39,8 @@ public class WinProgressBar : DrawableGameComponent
         var size = new Point(gameWidth / 2, 30);
         _outlineBounds = new Rectangle(location, size);
 
-        location += new Point(2, 2);
-        size -= new Point(4, 4);
+        location += new Point(2);
+        size -= new Point(4);
         _barBounds = new Rectangle(location, size);
 
         size.X = 0;

@@ -14,7 +14,7 @@ public abstract class DrawableBuilding : DrawableGameComponent
     #region Constants
 
     protected const int TileSize = 16;
-    private static readonly Point InteractionBoundsPadding = new Point(TileSize, TileSize);
+    private static readonly Point InteractionBoundsPadding = new Point(TileSize);
     private static readonly Color InteractionBoundsColor = Color.White * 0.4f;
 
     #endregion

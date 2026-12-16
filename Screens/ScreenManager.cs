@@ -1,6 +1,7 @@
 using _2D_Satisfactory.Components;
 using _2D_Satisfactory.Screens.AssemblerClasses;
 using _2D_Satisfactory.Screens.Crafting;
+using _2D_Satisfactory.Screens.Inventory;
 using _2D_Satisfactory.Screens.MainGame;
 using _2D_Satisfactory.Screens.Title;
 using _2D_Satisfactory.Screens.WinScreenClasses;
@@ -22,15 +23,6 @@ public delegate void PlayGameDelegate(bool isNew = false);
 /// </summary>
 /// <param name="toDesktop">Indicates whether to exit to the desktop (true) or to the menu (false).</param>
 public delegate void ExitGameDelegate(bool toDesktop);
-
-public enum ScreenManagerState
-{
-    Idle,
-    Paused,
-    AtTitleScreen,
-    InCraftingMenu,
-    InAssemblerMenu,
-}
 
 /// <summary>
 /// Manages the different screens in the game, handling transitions and updates between them.
@@ -72,7 +64,8 @@ public class ScreenManager : DrawableGameComponent
             getScreenState: () => State,
             onOpenMenu: HandleOpenMenu,
             onToggleMusic,
-            onEscPressed: HandleEscPressed
+            onEscPressed: HandleEscPressed,
+            onTabPressed: HandleTabPressed
         );
    
         _setMusicPlayerState = onMusicPlayerStateChange;
@@ -135,6 +128,7 @@ public class ScreenManager : DrawableGameComponent
                 onResume: HandleEscPressed, 
                 onExit: HandleExitGame
             ) },
+            { "InventoryScreen", new InventoryScreen(game) },
             { "CraftingScreen", new CraftingScreen(game) },
             { "AssemblerScreen", new AssemblerScreen(
                 game,
@@ -162,6 +156,8 @@ public class ScreenManager : DrawableGameComponent
                 return [_screens["PauseScreen"]];
             case ScreenManagerState.AtTitleScreen:
                 return [_screens["TitleScreen"]];
+            case ScreenManagerState.InInventory:
+                return [_screens["GameScreen"], _screens["InventoryScreen"]];
             case ScreenManagerState.InCraftingMenu:
                 return [_screens["GameScreen"], _screens["CraftingScreen"]];
             case ScreenManagerState.InAssemblerMenu:
@@ -185,6 +181,8 @@ public class ScreenManager : DrawableGameComponent
                 return [_screens["GameScreen"], _screens["PauseScreen"]];
             case ScreenManagerState.AtTitleScreen:
                 return [_screens["TitleScreen"]];
+            case ScreenManagerState.InInventory:
+                return [_screens["GameScreen"], _screens["InventoryScreen"]];
             case ScreenManagerState.InCraftingMenu:
                 return [_screens["GameScreen"], _screens["CraftingScreen"]];
             case ScreenManagerState.InAssemblerMenu:
@@ -227,6 +225,15 @@ public class ScreenManager : DrawableGameComponent
     {
         if (State == ScreenManagerState.Idle) State = ScreenManagerState.Paused;
         else if (State != ScreenManagerState.AtTitleScreen) State = ScreenManagerState.Idle;
+    }
+
+    /// <summary>
+    /// Opens the player's inventory when it is closed; otherwise closes the inventory. Nothing happens when the game is paused or at the title screen.
+    /// </summary>
+    private void HandleTabPressed()
+    {
+        if (State == ScreenManagerState.Idle) State = ScreenManagerState.InInventory;
+        else if (State == ScreenManagerState.InInventory) State = ScreenManagerState.Idle;
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 
 namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
@@ -10,7 +11,8 @@ public class CraftInventoryDisplay : DrawableGameComponent
     #region Private Fields
 
     private readonly Background _background;
-    private readonly RelevantItems _relevantItems;
+    private readonly int _padding;
+    private readonly List<ItemsDisplay> _itemsDisplays;
 
     #endregion
 
@@ -27,13 +29,24 @@ public class CraftInventoryDisplay : DrawableGameComponent
     public CraftInventoryDisplay(Game game, Rectangle bounds, int padding, GetCraftingInfoDelegate getCraftingInfo, MoveItemsDelegate moveItems) : base(game)
     {
         _background = new Background(game, bounds, Color.Black * 0.8f);
-        _relevantItems = new RelevantItems(
-            game, 
-            position: new Vector2(bounds.X + padding, bounds.Y + padding), 
-            width: bounds.Width - 2 * padding, 
-            getCraftingInfo, 
-            moveItems
-        );
+        _padding = padding;
+
+        _itemsDisplays = new List<ItemsDisplay>
+        {
+            new RelevantItems(
+                game, 
+                position: new Vector2(bounds.X + padding, bounds.Y + padding),
+                width: bounds.Width - 2 * padding, 
+                getCraftingInfo, 
+                moveItems
+            ),
+            new ItemsDisplay(
+                game, 
+                position: new Vector2(bounds.X + padding, bounds.Y + padding),
+                width: bounds.Width - 2 * padding, 
+                labelText: "All Items"
+            )
+        };
     }
 
     #endregion
@@ -49,7 +62,7 @@ public class CraftInventoryDisplay : DrawableGameComponent
         _background.Initialize();
 
         // Load relevant items
-        _relevantItems.Initialize();
+        foreach (var itemsDisplay in _itemsDisplays) itemsDisplay.Initialize();
     }
 
     /// <summary>
@@ -58,7 +71,9 @@ public class CraftInventoryDisplay : DrawableGameComponent
     /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Update(GameTime gameTime)
     {
-        _relevantItems.Update(gameTime);
+        foreach (var itemsDisplay in _itemsDisplays) itemsDisplay.Update(gameTime);
+
+        _itemsDisplays[1].Position = _itemsDisplays[0].Position + new Vector2(0, _itemsDisplays[0].Height + 2 * _padding);
     }
 
     /// <summary>
@@ -71,7 +86,7 @@ public class CraftInventoryDisplay : DrawableGameComponent
         _background.Draw(gameTime);
 
         // Draw relevant items
-        _relevantItems.Draw(gameTime);
+        foreach (var itemsDisplay in _itemsDisplays) itemsDisplay.Draw(gameTime);
     }
 
     #endregion

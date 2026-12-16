@@ -2,17 +2,17 @@
   "Character": 12,
   "PlayerSpeed": 200,
   "PlayerPosition": {
-    "X": 71,
-    "Y": 98
+    "X": 641,
+    "Y": 144
   },
-  "PlayerDirection": 1,
+  "PlayerDirection": 2,
   "PlayerInventory": {
     "ironOre": 0,
     "ironIngot": 2,
-    "ironPlate": 10,
+    "ironPlate": 4,
     "ironRod": 0,
-    "screws": 16,
-    "reinforcedIronPlate": 5
+    "screws": 4,
+    "reinforcedIronPlate": 0
   },
   "Buildings": [
     {
@@ -25,23 +25,23 @@
     },
     {
       "$type": "machine",
-      "RecipeId": "reinforcedIronPlate_assembler",
+      "RecipeId": "smartPlating_assembler",
       "Input": [
         {
-          "Id": "ironPlate",
-          "QuantityRequired": 6,
-          "QuantityAvailable": 0
+          "Id": "reinforcedIronPlate",
+          "QuantityRequired": 2,
+          "QuantityAvailable": 6
         },
         {
-          "Id": "screws",
-          "QuantityRequired": 12,
+          "Id": "rotor",
+          "QuantityRequired": 2,
           "QuantityAvailable": 0
         }
       ],
       "Output": [
         {
-          "Id": "reinforcedIronPlate",
-          "QuantityRequired": 1,
+          "Id": "smartPlate",
+          "QuantityRequired": 2,
           "QuantityAvailable": 0
         }
       ],

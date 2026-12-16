@@ -186,7 +186,7 @@ public class CraftDisplay : DrawableGameComponent
         // Set the padding and sizes, and get the total width of the items to center them
         int padding = 16;
         int ingredientSize = 40;
-        Point arrowSize = new Point(10, 10);
+        Point arrowSize = new Point(10);
         int resultSize = 60;
         int itemsWidth = (ingredientSize + padding) * _inputItems.Count + arrowSize.X + padding 
             + (resultSize + padding) * _outputItems.Count - padding;
@@ -199,7 +199,6 @@ public class CraftDisplay : DrawableGameComponent
         {
             var ingredientComponent = new DrawableItem(
                 Game,
-                isVisible: true,
                 location,
                 ingredientSize,
                 iconIndex: Items.Get(_inputItems[i].Id).IconIndex,
@@ -226,7 +225,6 @@ public class CraftDisplay : DrawableGameComponent
         {
             var resultComponent = new DrawableItem(
                 Game,
-                isVisible: true,
                 location,
                 resultSize,
                 iconIndex: Items.Get(_outputItems[i].Id).IconIndex,
@@ -249,7 +247,6 @@ public class CraftDisplay : DrawableGameComponent
         for (int i = 0; i < _ingredientComponents.Count; i++)
         {
             _ingredientComponents[i].Update(
-                isVisible: true,
                 isHovered: false,
                 _ingredientLocations[i],
                 numberOfItem: _inputItems[i].QuantityAvailable,
@@ -264,7 +261,7 @@ public class CraftDisplay : DrawableGameComponent
 
         for (int i = 0; i < _resultComponents.Count; i++)
         {
-            bool isHovered = new Rectangle(_resultLocations[i], new Point(resultSize, resultSize)).Contains(mouseState.Position);
+            bool isHovered = new Rectangle(_resultLocations[i], new Point(resultSize)).Contains(mouseState.Position);
 
             if (isHovered)
             {
@@ -283,7 +280,6 @@ public class CraftDisplay : DrawableGameComponent
                 _moveItems(_outputItems[i].Id, toMachine: false, howMany: "all");
         
             _resultComponents[i].Update(
-                isVisible: true,
                 isHovered: isHovered,
                 _resultLocations[i],
                 numberOfItem: _outputItems[i].QuantityRequired,

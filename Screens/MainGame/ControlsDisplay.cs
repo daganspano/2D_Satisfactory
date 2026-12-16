@@ -17,7 +17,7 @@ public class ControlsDisplay : DrawableGameComponent
 
     private const int WindowPadding = 12;
     private const int ItemPadding = 8;
-    private static readonly Point TextPadding = new Point(4, 4);
+    private static readonly Point TextPadding = new Point(4);
 
     #endregion
 
@@ -68,6 +68,8 @@ public class ControlsDisplay : DrawableGameComponent
         ControlType controlType = GameData.CurrentControlType;
 
         AddEscText(controlType);
+
+        AddTabText(controlType);
 
         if (_getScreenState() == ScreenManagerState.Idle) 
             _controlTexts["Move: "] = controlType == ControlType.Gamepad ? "Left Stick" : "WASD";
@@ -125,14 +127,27 @@ public class ControlsDisplay : DrawableGameComponent
     /// <returns>The control text for the escape or start button.</returns>
     private void AddEscText(ControlType controlType)
     {
-        string action = _getScreenState() switch
+        string key = _getScreenState() switch
         {
             ScreenManagerState.Idle => "Pause",
             ScreenManagerState.Paused => "Resume",
             _ => "Close Menu",
         };
-        string actionKey = controlType == ControlType.Gamepad ? "Start" : "Esc";
-        _controlTexts[$"{action}: "] = actionKey;
+        string value = controlType == ControlType.Gamepad ? "Start" : "Esc";
+        _controlTexts[$"{key}: "] = value;
+    }
+
+    /// <summary>
+    /// Gets the control text for the tab (keyboard) or back/view (gamepad) button, which opens the player's inventory. This method adds the appropriate control instruction to the list of control texts based on the current control type.
+    /// </summary>
+    /// <param name="controlType">The control type the player is currently using.</param>
+    private void AddTabText(ControlType controlType)
+    {
+        if (_getScreenState() != ScreenManagerState.Idle && _getScreenState() != ScreenManagerState.InInventory) 
+            return;
+            
+        string value = controlType == ControlType.Gamepad ? "Back/View" : "Tab";
+        _controlTexts[$"{"Inventory"}: "] = value;
     }
 
     /// <summary>
@@ -144,18 +159,18 @@ public class ControlsDisplay : DrawableGameComponent
     {
         if (_getScreenState() != ScreenManagerState.Idle) return;
 
-        string actionKey = controlType == ControlType.Gamepad ? "X" : "E";
+        string value = controlType == ControlType.Gamepad ? "X" : "E";
 
         switch (GameData.PlayerInteraction)
         {
             case PlayerInteraction.HandMineIronOre: 
-                _controlTexts[$"Mine: "] = actionKey; 
+                _controlTexts[$"Mine: "] = value; 
                 break;
             case PlayerInteraction.OpenCraftingMenu: 
-                _controlTexts[$"Open Crafting Menu: "] = actionKey; 
+                _controlTexts[$"Open Crafting Menu: "] = value; 
                 break;
             case PlayerInteraction.OpenAssemblerMenu: 
-                _controlTexts[$"Open Assembler Menu: "] = actionKey; 
+                _controlTexts[$"Open Assembler Menu: "] = value; 
                 break;
         }
     }
@@ -172,23 +187,23 @@ public class ControlsDisplay : DrawableGameComponent
             _getScreenState() != ScreenManagerState.InCraftingMenu
         ) return;
 
-        string actionKey = controlType == ControlType.Gamepad ? "DPad Up/Down" : "W/S / Mouse";
-        _controlTexts[$"Change Recipe: "] = actionKey;
+        string value = controlType == ControlType.Gamepad ? "DPad U/D" : "W/S / Mouse";
+        _controlTexts[$"Change Recipe: "] = value;
 
-        actionKey = controlType == ControlType.Gamepad ? "DPad Left/Right" : "Left/Right Arrows / Mouse";
-        _controlTexts[$"Select Relevant Item: "] = actionKey;
+        value = controlType == ControlType.Gamepad ? "DPad L/R" : "L/R Arrows / Mouse";
+        _controlTexts[$"Select Relevant Item: "] = value;
 
-        actionKey = controlType == ControlType.Gamepad ? "RB" : "Space / RMB";
-        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move one item to Machine: "] = actionKey;
+        value = controlType == ControlType.Gamepad ? "RB" : "Space / RMB";
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move one to Machine: "] = value;
 
-        actionKey = controlType == ControlType.Gamepad ? "Y" : "Enter / LMB";
-        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move all items to Machine: "] = actionKey;
+        value = controlType == ControlType.Gamepad ? "Y" : "Enter / LMB";
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move all to Machine: "] = value;
 
-        actionKey = controlType == ControlType.Gamepad ? "B" : "Backspace / RMB";
-        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move all outputs from Machine: "] = actionKey;
+        value = controlType == ControlType.Gamepad ? "B" : "Backspace / RMB";
+        if (_getScreenState() == ScreenManagerState.InAssemblerMenu) _controlTexts["Move all from Machine: "] = value;
 
-        actionKey = controlType == ControlType.Gamepad ? "A" : "Space";
-        if (_getScreenState() == ScreenManagerState.InCraftingMenu) _controlTexts["Craft: "] = actionKey;
+        value = controlType == ControlType.Gamepad ? "A" : "Space";
+        if (_getScreenState() == ScreenManagerState.InCraftingMenu) _controlTexts["Craft: "] = value;
 
         return;
     }

@@ -25,16 +25,18 @@ public class InputHandler : GameComponent
 
     private double _interactionTimer;
     private readonly HandMiningParticleSystem _miningParticles;
-    private bool _wasEscDown;
     
     private MouseState _previousMouseState;
     private KeyboardState _previousKeyboardState;
     private GamePadState _previousGamePadState;
+    private bool _wasEscDown;
+    private bool _wasTabDown;
 
     private readonly Func<ScreenManagerState> _getScreenState;
     private readonly Action<string> _handleOpenMenu;
     private readonly Action _handleToggleMusic;
     private readonly Action _handleEscPressed;
+    private readonly Action _handleTabPressed;
 
     #endregion
 
@@ -49,7 +51,7 @@ public class InputHandler : GameComponent
     /// <param name="onOpenMenu">Called with the machine id when the player opens a machine menu.</param>
     /// <param name="onToggleMusic">Called when the player toggles the music.</param>
     /// <param name="onEscPressed">Called when the player presses escape (keyboard) or start (gamepad).</param>
-    public InputHandler(Game game, HandMiningParticleSystem miningParticles, Func<ScreenManagerState> getScreenState, Action<string> onOpenMenu, Action onToggleMusic, Action onEscPressed) : base(game)
+    public InputHandler(Game game, HandMiningParticleSystem miningParticles, Func<ScreenManagerState> getScreenState, Action<string> onOpenMenu, Action onToggleMusic, Action onEscPressed, Action onTabPressed) : base(game)
     {
         _interactionTimer = 0f;
         _miningParticles = miningParticles;
@@ -57,6 +59,7 @@ public class InputHandler : GameComponent
         _handleOpenMenu = onOpenMenu;
         _handleToggleMusic = onToggleMusic;
         _handleEscPressed = onEscPressed;
+        _handleTabPressed = onTabPressed;
     }
 
     #endregion
@@ -81,6 +84,8 @@ public class InputHandler : GameComponent
             if (keyboardState.IsKeyDown(Keys.F10) && !_previousKeyboardState.IsKeyDown(Keys.F10)) _handleToggleMusic();
 
             HandleEsc(keyboardState, gamePadState);
+            
+            HandleTab(keyboardState, gamePadState);
 
             if (_getScreenState() != ScreenManagerState.Idle) return;
             
@@ -118,6 +123,20 @@ public class InputHandler : GameComponent
         if (isEscDown && !_wasEscDown) _handleEscPressed();
 
         _wasEscDown = isEscDown;
+    }
+
+    /// <summary>
+    /// Handles the tab (keyboard) and left shoulder (gamepad) buttons, notifying the screen manager once each time one of them is pressed.
+    /// </summary>
+    /// <param name="keyboardState">The current state of the keyboard.</param>
+    /// <param name="gamePadState">The current state of the gamepad.</param>
+    private void HandleTab(KeyboardState keyboardState, GamePadState gamePadState)
+    {
+        bool isTabDown = (keyboardState.IsKeyDown(Keys.Tab) && !_previousKeyboardState.IsKeyDown(Keys.Tab)) || 
+            (gamePadState.IsButtonDown(Buttons.Back) && !_previousGamePadState.IsButtonDown(Buttons.LeftShoulder));
+
+        if (isTabDown && !_wasTabDown) _handleTabPressed();
+        _wasTabDown = isTabDown;
     }
 
     /// <summary>

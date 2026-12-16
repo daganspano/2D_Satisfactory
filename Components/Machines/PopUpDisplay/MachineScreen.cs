@@ -132,7 +132,7 @@ public abstract class MachineScreen : Screen
         _backgroundBounds = new Rectangle(location, size);
 
         // Recipe Selector Bounds
-        location += new Point(8, 8);
+        location += new Point(8);
         size.X = 300;
         size.Y -= 16;
         _recipeSelectorBounds = new Rectangle(location, size);
@@ -178,7 +178,6 @@ public abstract class MachineScreen : Screen
         Components.Add(recipeSelector);
         Components.Add(craftDisplay);
         if (bottomDisplay != null) Components.Add(bottomDisplay);
-        /** Add Inventory Display */
         Components.Add(inventoryDisplay);
     }
 

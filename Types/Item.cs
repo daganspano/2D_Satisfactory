@@ -86,5 +86,16 @@ public class Item
         QuantityAvailable = 0;
     }
 
+    public Item(string id, int quantityRequired = 0, int quantityAvailable = 0)
+    {
+        var item = Items.Get(id);
+        Id = id;
+        Name = item.Name;
+        Plural = item.Plural;
+        IconIndex = item.IconIndex;
+        QuantityRequired = quantityRequired;
+        QuantityAvailable = quantityAvailable;
+    }
+
     #endregion
 }

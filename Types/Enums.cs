@@ -51,3 +51,16 @@ public enum BuildingDirectionFrame
     Left = 2,
     Right = 3,
 }
+
+/// <summary>
+/// Defines enumerations for the different states of the screen manager, representing various game states such as idle, paused, at the title screen, or in specific menus like crafting or assembler menus.
+/// </summary>
+public enum ScreenManagerState
+{
+    Idle,
+    Paused,
+    AtTitleScreen,
+    InInventory,
+    InCraftingMenu,
+    InAssemblerMenu,
+}

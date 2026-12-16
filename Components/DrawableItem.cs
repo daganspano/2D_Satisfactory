@@ -7,16 +7,15 @@ public class DrawableItem : DrawableGameComponent
 {
     #region Constants
 
-    private static readonly Point IconSize = new Point(32, 32);
+    private static readonly Point IconSize = new Point(32);
     private const float IconScaleFactor = 0.8f; // Scale factor for the icon size relative to the background bounds
-    private static readonly Point NumberDisplayPadding = new Point(2, 2);
+    private static readonly Point NumberDisplayPadding = new Point(2);
     private const float NumberDisplayTextScale = 0.5f;
 
     #endregion
 
     #region Private Fields
 
-    private bool _isVisible;
     private bool _isHovered;
     private SpriteBatch _spriteBatch;
     private readonly Background _background;
@@ -37,15 +36,6 @@ public class DrawableItem : DrawableGameComponent
 
     #endregion
 
-    #region Public Properties
-
-    /// <summary>
-    /// Gets or sets a value indicating whether the drawable item is visible.
-    /// </summary>
-    public bool IsVisible => _isVisible;
-
-    #endregion
-
     #region Constructor
 
     /// <summary>
@@ -58,15 +48,14 @@ public class DrawableItem : DrawableGameComponent
     /// <param name="iconIndex">The index of the icon in the icon atlas.</param>
     /// <param name="numberOfItem">The number of items to display.</param>
     /// <param name="numberRequired">The number of items required.</param>
-    public DrawableItem(Game game, bool isVisible, Point location, int size, int iconIndex, int numberOfItem, int? numberRequired): base(game)
+    public DrawableItem(Game game, Point location, int size, int iconIndex, int numberOfItem, int? numberRequired): base(game)
     {
-        Rectangle bounds = new Rectangle(location, new Point(size, size));
+        Rectangle bounds = new Rectangle(location, new Point(size));
         _background = new Background(game, bounds, Color.LightGray);
         _numberDisplayBackground = new Background(game, null, Color.DarkOrange);
         
         SetIconProperties(iconIndex);
     
-        _isVisible = isVisible;
         _numberOfItem = numberOfItem;
         _numberRequired = numberRequired ?? -1;
     }
@@ -83,11 +72,8 @@ public class DrawableItem : DrawableGameComponent
     /// <param name="location">The location of the drawable item.</param>
     /// <param name="numberOfItem">The number of items to display.</param>
     /// <param name="numberRequired">The number of items required.</param>
-    public void Update(bool isVisible, bool isHovered, Point location, int numberOfItem, int? numberRequired)
+    public void Update(bool isHovered, Point location, int numberOfItem, int? numberRequired)
     {
-        _isVisible = isVisible;
-        if (!_isVisible) return;
-
         if (_isHovered != isHovered)
         {
             _isHovered = isHovered;
@@ -133,9 +119,6 @@ public class DrawableItem : DrawableGameComponent
     /// <param name="gameTime">The game time information.</param>
     public override void Draw(GameTime gameTime)
     {
-        if (!_isVisible) return;
-
-        // Draw background
         _background.Draw(gameTime);
 
         DrawIcon();
@@ -173,7 +156,7 @@ public class DrawableItem : DrawableGameComponent
         if (_numberRequired >= 0) _numberDisplayText += $"/{_numberRequired}";
         
         Vector2 textSize = _font.MeasureString(_numberDisplayText) * NumberDisplayTextScale;
-        Point backgroundSize = new Point((int)textSize.X, (int)textSize.Y) + NumberDisplayPadding * 2;
+        Point backgroundSize = textSize.ToPoint() + NumberDisplayPadding * 2;
         Point backgroundLocation = _background.Bounds.Location + _background.Bounds.Size - backgroundSize;
         Rectangle numberDisplayBounds = new Rectangle(backgroundLocation, backgroundSize);
         _numberDisplayBackground.Bounds = numberDisplayBounds;
