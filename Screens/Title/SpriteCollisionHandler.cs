@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens.Title;
 
@@ -8,7 +8,13 @@ namespace _2D_Satisfactory.Screens.Title;
 /// </summary>
 public class SpriteCollisionHandler : GameComponent
 {
+    #region Private Fields
+
     private readonly List<TitleCharacter> _characters;
+
+    #endregion
+
+    #region Constructor
 
     /// <summary>
     /// Initializes a new instance of the SpriteCollisionHandler class with the specified game and list of TitleCharacter sprites.
@@ -19,6 +25,10 @@ public class SpriteCollisionHandler : GameComponent
     {
         _characters = characters;
     }
+
+    #endregion
+
+    #region GameComponent Methods
 
     /// <summary>
     /// Updates the collision detection and response for the TitleCharacter sprites. This method checks for collisions between each pair of characters and applies a bounce effect based on their speed ratios.
@@ -52,4 +62,6 @@ public class SpriteCollisionHandler : GameComponent
 
         base.Update(gameTime);
     }
+
+    #endregion
 }

@@ -1,85 +1,72 @@
-using System;
-using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace _2D_Satisfactory.Components.Machines;
 
 /// <summary>
-/// Represents a crafting bench in the game, allowing players to interact with it for crafting purposes.
+/// Represents a crafting bench in the game, providing functionality for crafting items. This class inherits from DrawableBuilding and manages the visual representation, interaction bounds, and player interactions specific to crafting benches.
 /// </summary>
-public class CraftingBench : DrawableGameComponent
+public class CraftingBench : DrawableBuilding
 {
-    private SpriteBatch _spriteBatch;
-    private Texture2D _pixel;
-    private Rectangle _hitBox;
-    private Rectangle _interactionBounds;
-    private Building _building;
+    #region Constants
 
-    /// <summary>
-    /// Gets the hit box of the crafting bench, which defines the area it occupies in the game world. This property is used for collision detection and interaction with the player character.
-    /// </summary>
-    public Rectangle HitBox => _hitBox;
+    private const string AtlasFile = "crafting_bench_atlas";
+    private const PlayerInteraction PlayerInteraction = PlayerInteraction.OpenCraftingMenu;
 
+    #endregion
+
+    #region Private Fields
+
+    private readonly Rectangle _hitBox;
+
+    #endregion
+
+    #region Constructor
+    
     /// <summary>
-    /// Initializes a new instance of the <see cref="CraftingBench"/> class from the given building data. The constructor sets up the hit box and interaction bounds based on the building's tile location and orientation.
+    /// Initializes a new instance of the CraftingBench class, setting up the necessary properties for rendering and interaction. This constructor is called by the GameScreen to create a crafting bench based on the provided building data.
     /// </summary>
-    /// <param name="game">The game instance that this crafting bench belongs to.</param>
-    /// <param name="building">The building data, providing the tile location and orientation ("horizontal" or "vertical").</param>
-    /// <exception cref="ArgumentException">Thrown if the orientation is not "horizontal" or "vertical".</exception>
-    public CraftingBench(Game game, Building building) : base(game)
+    /// <param name="game">The game instance to which this crafting bench belongs.</param>
+    /// <param name="building">The building data used to initialize the crafting bench.</param>
+    public CraftingBench(Game game, Building building):
+        base(game, building, AtlasFile, PlayerInteraction)
     {
-        string orientation = building.Orientation;
-        if (orientation != "horizontal" && orientation != "vertical")
-        {
-            throw new ArgumentException("Orientation must be either 'horizontal' or 'vertical'.");
-        }
+        bool isHorizontal = building.Orientation == BuildingDirectionFrame.Left ||
+            building.Orientation == BuildingDirectionFrame.Right;
 
-        _building = building;
+        _hitBox = new Rectangle(
+            x: building.Location.X * TileSize,
+            y: building.Location.Y * TileSize,
+            width: isHorizontal ? 3 * TileSize : 2 * TileSize,
+            height: isHorizontal ? 2 * TileSize : 3 * TileSize
+        );
 
-        int x = building.Location.X * 16;
-        int y = building.Location.Y * 16;
-        int width = orientation == "horizontal" ? 48 : 32;
-        int height = orientation == "horizontal" ? 32 : 48;
+        bool isSecondInAtlasRow = building.Orientation == BuildingDirectionFrame.Down ||
+            building.Orientation == BuildingDirectionFrame.Right;
 
-        _hitBox = new Rectangle(x, y, width, height);
-        _interactionBounds = new Rectangle(x - 16, y - 16, width + 32, height + 32);
+        _sourceRectangle = new Rectangle(
+            x: isSecondInAtlasRow ? _hitBox.Width : 0,
+            y: isHorizontal ? _hitBox.Width : 0,
+            width: _hitBox.Width,
+            height: _hitBox.Height
+        );
     }
 
-    /// <summary>
-    /// Loads the content required for the crafting bench, including initializing the sprite batch and creating a pixel texture for rendering. This method is called when the game component is added to the game and is responsible for setting up the necessary graphics resources.
-    /// </summary>
-    protected override void LoadContent()
-    {
-        _spriteBatch = new SpriteBatch(Game.GraphicsDevice);
-        _pixel = new Texture2D(Game.GraphicsDevice, 1, 1);
-        _pixel.SetData([Color.White]);
-    }
+    #endregion
+
+    #region DrawableBuilding Methods
 
     /// <summary>
-    /// Updates the state of the crafting bench, checking for player interaction. If the player's hit box intersects with the interaction bounds of the crafting bench, it sets the player's interaction state to "openCraftingMenu". This method is called during the game's update phase and handles the logic for detecting player interactions with the crafting bench.
+    /// Gets the location of the crafting bench in the game world, which is determined by the hit box's location. This method is used for rendering and interaction purposes, allowing other components to determine where the crafting bench is positioned on the screen.
     /// </summary>
-    /// <param name="gameTime">The current game time.</param>
-    public override void Update(GameTime gameTime)
-    {
-        if (GameData.PlayerHitBox.Intersects(_interactionBounds))
-        {
-            GameData.InteractingBuilding = _building;
-            GameData.PlayerInteraction = "openCraftingMenu";
-        }
-    }
+    /// <returns>The location of the crafting bench in the game world as a Vector2.</returns>
+    protected override Vector2 GetLocation() => _hitBox.Location.ToVector2();
 
     /// <summary>
-    /// Draws the crafting bench on the screen, including its hit box and interaction bounds for debugging purposes. This method is called during the game's draw phase and handles rendering the visual representation of the crafting bench, as well as highlighting its hit box and interaction area to assist with development and testing.
+    /// Gets the hit box of the crafting bench, which defines the area that can interact with other game components. This method is used for collision detection and interaction handling in the game, allowing players to interact with the crafting bench when they are within its bounds.
     /// </summary>
-    /// <param name="gameTime">The current game time.</param>
-    public override void Draw(GameTime gameTime)
-    {
-        _spriteBatch.Begin(transformMatrix: GameData.TransformMatrix);
+    /// <returns>The hit box of the crafting bench as a Rectangle.</returns>
+    protected override Rectangle GetHitBox() => _hitBox;
 
-        _spriteBatch.Draw(_pixel, _hitBox, Color.Red);
-        _spriteBatch.Draw(_pixel, _interactionBounds, Color.Blue * 0.4f);
-
-        _spriteBatch.End();
-    }
+    #endregion
 }

@@ -11,7 +11,15 @@ namespace _2D_Satisfactory.Screens;
 /// </summary>
 public class PauseScreen : Screen
 {
-    public PauseScreen(Game game, Action onResume, ExitGameDelegate onExit) : base(ScreenState.Inactive)
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the PauseScreen class with a vertically centered group of buttons for resuming the game, exiting to the menu, and exiting to the desktop.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
+    /// <param name="onResume">Called when the player chooses to resume the game.</param>
+    /// <param name="onExit">Called when the player chooses to exit to the menu or to the desktop.</param>
+    public PauseScreen(Game game, Action onResume, ExitGameDelegate onExit)
     {
         float buttonGroupYPosition = (GameData.ScreenSize.Y - ButtonGroup.GetHeight(3)) / 2;
 
@@ -22,4 +30,6 @@ public class PauseScreen : Screen
             { "Exit to Desktop", () => onExit(toDesktop: true) }
         }, buttonGroupYPosition));
     }
+
+    #endregion
 }

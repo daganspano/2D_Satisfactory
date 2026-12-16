@@ -7,26 +7,22 @@ namespace _2D_Satisfactory.Screens;
 /// </summary>
 public abstract class Screen
 {
-    private GameComponentCollection _components = new GameComponentCollection();
+    #region Private Fields
+
+    private readonly GameComponentCollection _components = new GameComponentCollection();
+
+    #endregion
+
+    #region Protected Properties
 
     /// <summary>
     /// Gets the collection of components associated with the screen.
     /// </summary>
     protected GameComponentCollection Components => _components;
 
-    /// <summary>
-    /// Gets or sets the current state of the screen.
-    /// </summary>
-    public ScreenState ScreenState { get; set; }
+    #endregion
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="Screen"/> class with the specified initial state.
-    /// </summary>
-    /// <param name="initialState">The initial state of the screen.</param>
-    public Screen(ScreenState initialState)
-    {
-        ScreenState = initialState;
-    }
+    #region Public Methods
 
     /// <summary>
     /// Loads the content for the screen and its components. This method should be called when the screen is first displayed or when its content needs to be refreshed.
@@ -68,4 +64,6 @@ public abstract class Screen
             }
         }
     }
+
+    #endregion
 }

@@ -7,13 +7,18 @@ namespace _2D_Satisfactory.Screens.WinScreenClasses;
 
 public class WinProgressBar : DrawableGameComponent
 {
+    #region Constants
+
+    private const int smartPlatesTargetAmount = 50;
+
+    #endregion
+
     #region Private Fields
 
     private SpriteBatch _spriteBatch;
-    private const int smartPlatesTargetAmount = 50;
     private Texture2D _pixel;
-    private Rectangle _outlineBounds;
-    private Rectangle _barBounds;
+    private readonly Rectangle _outlineBounds;
+    private readonly Rectangle _barBounds;
     private Rectangle _fillBounds;
     private SpriteFont _font;
     private string _text;
@@ -23,6 +28,10 @@ public class WinProgressBar : DrawableGameComponent
 
     #region Constructor
 
+    /// <summary>
+    /// Initializes a new instance of the WinProgressBar class, setting up the bounds of the outline, bar, and fill at the top of the screen.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
     public WinProgressBar(Game game) : base(game)
     {
         var gameWidth = (int)GameData.ScreenSize.X;
@@ -30,8 +39,8 @@ public class WinProgressBar : DrawableGameComponent
         var size = new Point(gameWidth / 2, 30);
         _outlineBounds = new Rectangle(location, size);
 
-        location += new Point(2, 2);
-        size -= new Point(4, 4);
+        location += new Point(2);
+        size -= new Point(4);
         _barBounds = new Rectangle(location, size);
 
         size.X = 0;
@@ -41,8 +50,11 @@ public class WinProgressBar : DrawableGameComponent
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
+    /// <summary>
+    /// Loads the content required for the progress bar, including the sprite batch, pixel texture, and font, and calculates the position of the text.
+    /// </summary>
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -57,6 +69,10 @@ public class WinProgressBar : DrawableGameComponent
         _textPosition = new Vector2(_barBounds.Center.X - textSize.X / 2, _barBounds.Center.Y - textSize.Y / 2);
     }
 
+    /// <summary>
+    /// Updates the fill and text of the progress bar based on the number of smart plates in the player's inventory.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Update(GameTime gameTime)
     {
         if (!Visible) return;
@@ -72,6 +88,10 @@ public class WinProgressBar : DrawableGameComponent
         _textPosition.X = _barBounds.Center.X - _font.MeasureString(_text).X / 2;
     }
 
+    /// <summary>
+    /// Draws the outline, bar, fill, and text of the progress bar when it is visible.
+    /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Draw(GameTime gameTime)
     {
         if (!Visible) return;

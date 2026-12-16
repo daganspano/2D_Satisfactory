@@ -1,6 +1,6 @@
-using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 
 namespace _2D_Satisfactory.ParticleClasses;
 
@@ -9,8 +9,31 @@ namespace _2D_Satisfactory.ParticleClasses;
 /// </summary>
 public class HandMiningParticleSystem : ParticleSystem
 {
-    
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the HandMiningParticleSystem class with the specified game and maximum number of particles.
+    /// </summary>
+    /// <param name="game">The game this particle system belongs to.</param>
+    /// <param name="maxParticles">The maximum number of particles this system can handle.</param>
     public HandMiningParticleSystem(Game game, int maxParticles): base(game,  maxParticles) {}
+
+    #endregion
+
+    #region Public Methods
+
+    /// <summary>
+    /// Places particles at the specified position by calling AddParticle, which adds a new particle to the system at that location. This method can be used to trigger particle effects when a player mines resources by hand.
+    /// </summary>
+    /// <param name="position">The position where the particles should be placed.</param>
+    public void PlaceParticles(Vector2 position)
+    {
+        AddParticle(position);
+    }
+
+    #endregion
+
+    #region ParticleSystem Methods
 
     /// <summary>
     /// Initializes the constants for the hand mining particle system, including texture, particle count, blend state, and draw order.
@@ -53,13 +76,6 @@ public class HandMiningParticleSystem : ParticleSystem
 
         p.Initialize(where, velocity, acceleration, color, lifetime: lifetime, rotation: rotation, angularVelocity: angularVelocity, scale: scale);
     }
-    
-    /// <summary>
-    /// Places particles at the specified position by calling AddParticle, which adds a new particle to the system at that location. This method can be used to trigger particle effects when a player mines resources by hand.
-    /// </summary>
-    /// <param name="position">The position where the particles should be placed.</param>
-    public void PlaceParticles(Vector2 position)
-    {
-        AddParticle(position);
-    }
+
+    #endregion
 }

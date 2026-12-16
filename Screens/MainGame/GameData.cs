@@ -1,16 +1,38 @@
-
-using _2D_Satisfactory.Components.CharacterClasses;
+using _2D_Satisfactory.Components;
+using _2D_Satisfactory.Data;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens.MainGame;
 
+public enum ControlType
+{
+    Mouse,
+    Keyboard,
+    Gamepad
+}
+
 /// <summary>
 /// Represents a static class that holds game-related data and properties.
 /// </summary>
 public static class GameData
 {
+    #region Constants
+
+    public const float MinZoom = 1f;
+    public const float MaxZoom = 3f;
+    public const float DefaultZoom = 2f;
+
+    #endregion
+
+    #region Private Fields
+
+    private static float _zoom = DefaultZoom;
+
+    #endregion
+
     #region Game Properties
 
     /// <summary>
@@ -67,9 +89,9 @@ public static class GameData
     }
 
     /// <summary>
-    /// The direction the player is facing, represented by a DirectionFrame enum value.
+    /// The direction the player is facing, represented by a Direction enum value.
     /// </summary>
-    public static DirectionFrame PlayerDirection { get; set; } = DirectionFrame.Down;
+    public static CharacterDirectionFrame PlayerDirection { get; set; } = CharacterDirectionFrame.Down;
 
     /// <summary>
     /// The player's inventory, represented as a dictionary where the key is the item name and the value is the quantity of that item. This property allows for tracking and managing the items the player has collected during gameplay.
@@ -84,7 +106,12 @@ public static class GameData
     /// <summary>
     /// The current interaction state of the player, represented as a string. This property is used to determine what actions the player can perform in the game, such as mining resources or interacting with objects. The value of this property is updated based on the player's actions and context within the game world.
     /// </summary>
-    public static string PlayerInteraction { get; set; } = string.Empty;
+    public static PlayerInteraction PlayerInteraction { get; set; } = PlayerInteraction.None;
+
+    /// <summary>
+    /// The current control type being used by the player, represented by a ControlType enum value. This property indicates whether the player is using a mouse, keyboard, or gamepad for input. It allows the game to adapt its input handling and display appropriate control instructions based on the player's preferred input method.
+    /// </summary>
+    public static ControlType CurrentControlType { get; set; } = ControlType.Mouse;
 
     #endregion
 
@@ -95,7 +122,30 @@ public static class GameData
     /// </summary>
     public static Vector2 DrawOffset => Vector2.Floor(0.5f * (ScreenSize - PlayerHitBox.Size.ToVector2())) - PlayerHitBox.Location.ToVector2();
 
-    public static Matrix TransformMatrix => Matrix.CreateTranslation(DrawOffset.X, DrawOffset.Y, 0f);
+    /// <summary>
+    /// The zoom level of the game world, clamped between <see cref="MinZoom"/> and <see cref="MaxZoom"/>.
+    /// </summary>
+    public static float Zoom
+    {
+        get => _zoom;
+        set => _zoom = MathHelper.Clamp(value, MinZoom, MaxZoom);
+    }
+
+    /// <summary>
+    /// The transform for rendering the game world, scaled by <see cref="Zoom"/> around the player's on-screen center.
+    /// </summary>
+    public static Matrix TransformMatrix
+    {
+        get
+        {
+            Vector2 playerWorldCenter = PlayerHitBox.Location.ToVector2() + 0.5f * PlayerHitBox.Size.ToVector2();
+            Vector2 playerScreenCenter = DrawOffset + playerWorldCenter;
+
+            return Matrix.CreateTranslation(-playerWorldCenter.X, -playerWorldCenter.Y, 0f)
+                * Matrix.CreateScale(Zoom, Zoom, 1f)
+                * Matrix.CreateTranslation(playerScreenCenter.X, playerScreenCenter.Y, 0f);
+        }
+    }
 
     #endregion
 
@@ -109,34 +159,26 @@ public static class GameData
         Character = 12;
         PlayerSpeed = 200;
         PlayerPosition = (0.5f * ScreenSize).ToPoint();
-        PlayerDirection = DirectionFrame.Down;
+        PlayerDirection = CharacterDirectionFrame.Down;
         PlayerInventory = new Dictionary<string, int>();
+        Zoom = DefaultZoom;
         Buildings = new List<Building>
         {
             new Building(
                 id: Guid.NewGuid().ToString(), 
                 location: new Point(30, 15), 
-                orientation: "vertical"
+                orientation: 0
             ),
             new MachineBuilding(
                 id: Guid.NewGuid().ToString(), 
                 location: new Point(40, 5), 
-                recipeId: Data.GetRecipesForMachine("assembler")[0].Id, 
-                orientation: "horizontal"
+                recipeId: Recipes.GetForMachine("assembler")[0].Id, 
+                orientation: 0
             )
         };
         InteractingBuilding = null;
 
-        SaveData defaultData = new SaveData(
-            Character,
-            PlayerSpeed,
-            PlayerPosition,
-            PlayerDirection,
-            PlayerInventory,
-            Buildings
-        );
-        
-        FileManager.SaveGame(defaultData);
+        SaveGame();
     }
 
     /// <summary>
@@ -152,6 +194,7 @@ public static class GameData
         PlayerDirection = saveData.PlayerDirection;
         PlayerInventory = saveData.PlayerInventory;
         Buildings = saveData.Buildings;
+        Zoom = saveData.Zoom;
         InteractingBuilding = null;
     }
 
@@ -166,7 +209,8 @@ public static class GameData
             PlayerPosition,
             PlayerDirection,
             PlayerInventory,
-            Buildings
+            Buildings,
+            Zoom
         );
 
         FileManager.SaveGame(saveData);

@@ -1,3 +1,4 @@
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -8,19 +9,23 @@ namespace _2D_Satisfactory.Components.Machines.PopUpDisplay;
 public class RecipeSelector : DrawableGameComponent
 {
     #region Private Fields
-
     private SpriteBatch _spriteBatch;
 
     // Background Fields
     private Texture2D _pixel;
-    private Rectangle _backgroundBounds;
+    private readonly Rectangle _backgroundBounds;
 
     // Recipe Items Fields
     private int _selectedRecipeIndex;
     private int _hoveredRecipeIndex;
     private List<RecipeItem> _recipeItems;
-    private SetSelectedRecipeDelegate _setSelectedRecipe;
-    private GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
+    private readonly SetSelectedRecipeDelegate _setSelectedRecipe;
+    private readonly GetSelectedRecipeIndexDelegate _getSelectedRecipeIndex;
+
+    // Input Fields
+    private MouseState _previousMouseState;
+    private bool _wasPreviouslyDown;
+    private bool _wasPreviouslyUp;
 
     #endregion
 
@@ -53,7 +58,7 @@ public class RecipeSelector : DrawableGameComponent
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
     
     /// <summary>
     /// Loads the content for the RecipeSelector component.
@@ -81,19 +86,10 @@ public class RecipeSelector : DrawableGameComponent
         _selectedRecipeIndex = _getSelectedRecipeIndex();
 
         MouseState mouseState = Mouse.GetState();
-        _hoveredRecipeIndex = -1;
-        for (int i = 0; i < _recipeItems.Count; i++)
-        {
-            if (_recipeItems[i].Hitbox.Contains(mouseState.Position))
-            {
-                if (mouseState.LeftButton == ButtonState.Pressed) 
-                {
-                    _selectedRecipeIndex = i;
-                    _setSelectedRecipe(i);
-                }
-                else _hoveredRecipeIndex = i;
-            }
-        }
+        if (mouseState != _previousMouseState) UpdateSelectedRecipeWithMouse(mouseState);
+        else UpdateSelectedRecipeWithoutMouse();
+        _previousMouseState = mouseState;
+
         for (int i = 0; i < _recipeItems.Count; i++)
         {
             RecipeInteraction interactionType = i == _selectedRecipeIndex ? RecipeInteraction.Select : 
@@ -139,6 +135,48 @@ public class RecipeSelector : DrawableGameComponent
             RecipeItem newItem = new RecipeItem(Game, recipe, itemBounds);
             _recipeItems.Add(newItem);
             itemBounds.Y += 44;
+        }
+    }
+
+    /// <summary>
+    /// Updates the hovered and selected recipes based on mouse input. The recipe under the mouse is selected when the left button is pressed; otherwise it is marked as hovered.
+    /// </summary>
+    /// <param name="mouseState">The current state of the mouse.</param>
+    private void UpdateSelectedRecipeWithMouse(MouseState mouseState)
+    {
+        _hoveredRecipeIndex = -1;
+        for (int i = 0; i < _recipeItems.Count; i++)
+        {
+            if (_recipeItems[i].Hitbox.Contains(mouseState.Position))
+            {
+                if (mouseState.LeftButton == ButtonState.Pressed) 
+                {
+                    _selectedRecipeIndex = i;
+                    _setSelectedRecipe(i);
+                }
+                else _hoveredRecipeIndex = i;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Updates the selected recipe based on keyboard and gamepad navigation, moving the selection up or down through the recipe list.
+    /// </summary>
+    private void UpdateSelectedRecipeWithoutMouse()
+    {
+        if (
+            MenuNavigation.TryMoveIndex(
+                index: ref _selectedRecipeIndex, 
+                itemCount: _recipeItems.Count, 
+                previousKey: Keys.W, 
+                nextKey: Keys.S, 
+                isHorizontal: false, 
+                wasPreviouslyPrevious: ref _wasPreviouslyUp, 
+                wasPreviouslyNext: ref _wasPreviouslyDown
+            )
+        )
+        {
+            _setSelectedRecipe(_selectedRecipeIndex);
         }
     }
 

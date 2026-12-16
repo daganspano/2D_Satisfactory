@@ -11,58 +11,63 @@ namespace _2D_Satisfactory.Components.ButtonClasses;
 /// </summary>
 public class ButtonGroup : DrawableGameComponent
 {
+    #region Constants
+    
+    private const float ButtonScale = 0.7f;
+    private const float ButtonHeightScaled = 88 * ButtonScale;
+    private const int ButtonPadding = 8;
+
+    #endregion
+
+    #region Private Fields
+
     private static SpriteBatch _spriteBatch;
     private List<Button> _buttons;
     private int _selectedButtonIndex;
     private bool _wasPreviouslyDown;
     private bool _wasPreviouslyUp;
     private Point _previousMousePosition;
-    private float _yPosition; 
+    private readonly float _yPosition; 
     private bool _isContentLoaded;
 
+    #endregion
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the ButtonGroup class with the specified game, button labels and actions, and vertical position.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
+    /// <param name="labelsAndActions">A dictionary containing button labels and their corresponding actions.</param>
+    /// <param name="yPosition">The vertical position of the button group on the screen.</param>
     public ButtonGroup(Game game, Dictionary<string, Action> labelsAndActions, float yPosition) : base(game)
     {
-        _selectedButtonIndex = -1;
         _yPosition = yPosition;
-
-        float buttonScale = 0.7f;
-        float buttonHeightScaled = 88 * buttonScale;
-        int buttonPadding = 8;
-
-        _buttons = new List<Button>();
-        int i = 0;
-        foreach (var label in labelsAndActions.Keys)
-        {
-            _buttons.Add(new Button(label, buttonScale, yPosition + i * (buttonPadding + buttonHeightScaled), labelsAndActions[label]));
-            i++;
-        }
+        SetButtons(labelsAndActions);
     }
+
+    #endregion
+
+    #region Public Methods
 
     /// <summary>
     /// Calculates the total height of the button group based on the number of buttons, their scaled height, and padding between them.
     /// </summary>
     /// <param name="numberOfButtons">The number of buttons in the group.</param>
     /// <returns>The total height of the button group.</returns>
-    public static float GetHeight(int numberOfButtons)
-    {
-        float buttonScale = 0.7f;
-        float buttonHeightScaled = 88 * buttonScale;
-        int buttonPadding = 8;
+    public static float GetHeight(int numberOfButtons) => numberOfButtons * (ButtonHeightScaled + ButtonPadding) - ButtonPadding;
 
-        return numberOfButtons * (buttonHeightScaled + buttonPadding) - buttonPadding;
-    }
-
+    /// <summary>
+    /// Sets the buttons in the group based on the provided dictionary of labels and actions, creating new Button instances for each entry.
+    /// </summary>
+    /// <param name="labelsAndActions">A dictionary containing button labels and their corresponding actions.</param>
     public void SetButtons(Dictionary<string, Action> labelsAndActions)
     {
-        float buttonScale = 0.7f;
-        float buttonHeightScaled = 88 * buttonScale;
-        int buttonPadding = 8;
-
         _buttons = new List<Button>();
         int i = 0;
         foreach (var label in labelsAndActions.Keys)
         {
-            _buttons.Add(new Button(label, buttonScale, _yPosition + i * (buttonPadding + buttonHeightScaled), labelsAndActions[label]));
+            _buttons.Add(new Button(label, ButtonScale, _yPosition + i * (ButtonPadding + ButtonHeightScaled), labelsAndActions[label]));
             i++;
         }
 
@@ -72,10 +77,13 @@ public class ButtonGroup : DrawableGameComponent
         _selectedButtonIndex = -1;
     }
 
+    #endregion
+
+    #region DrawableGameComponent Methods
+
     /// <summary>
     /// Loads the content for all buttons in the group.
     /// </summary>
-    /// <param name="content">The content manager used to load the button textures and fonts.</param>
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(Game.GraphicsDevice);
@@ -86,8 +94,9 @@ public class ButtonGroup : DrawableGameComponent
     }
 
     /// <summary>
-    /// Updates the state of the button group, handling input from mouse, keyboard, and gamepad to navigate and select buttons.
+    /// Updates the state of the button group, handling mouse and keyboard/gamepad input to determine which button is selected and updating each button's state accordingly.
     /// </summary>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Update(GameTime gameTime)
     {
         if (!Visible) return;
@@ -105,7 +114,7 @@ public class ButtonGroup : DrawableGameComponent
     /// <summary>
     /// Draws all buttons in the group to the specified sprite batch.
     /// </summary>
-    /// <param name="spriteBatch">The sprite batch used to draw the buttons.</param>
+    /// <param name="gameTime">Provides a snapshot of timing values.</param>
     public override void Draw(GameTime gameTime)
     {
         if (!Visible) return;
@@ -114,6 +123,10 @@ public class ButtonGroup : DrawableGameComponent
         foreach (var button in _buttons) button.Draw(_spriteBatch);
         _spriteBatch.End();
     }
+
+    #endregion
+
+    #region Private Methods
 
     /// <summary>
     /// Updates the selected button based on the current mouse position, checking if the mouse is over any button in the group.
@@ -143,51 +156,16 @@ public class ButtonGroup : DrawableGameComponent
     /// </summary>
     private void UpdateSelectedButtonWithoutMouse()
     {
-        // Get whether the user is pressing up or down on the keyboard
-        (bool isKeyboardDown, bool isKeyboardUp) = GetKeyboardInputState();
-
-        // Get whether the user is pressing up or down on the gamepad
-        (bool isGamePadDown, bool isGamePadUp) = GetGamePadInputState();
-
-        // Get whether to move the selection up or down based on keyboard or gamepad input
-        bool isDown = isKeyboardDown || isGamePadDown;
-        bool isUp = isKeyboardUp || isGamePadUp;
-
-        // Update the selected button index based on input, wrapping around if necessary
-        if (isDown && !_wasPreviouslyDown)
-            _selectedButtonIndex = (_selectedButtonIndex + 1) % _buttons.Count;
-        else if (isUp && !_wasPreviouslyUp)
-            _selectedButtonIndex = (_selectedButtonIndex - 1 + _buttons.Count) % _buttons.Count;
-
-        // Set previous state for next update
-        _wasPreviouslyDown = isDown;
-        _wasPreviouslyUp = isUp;
+        MenuNavigation.TryMoveIndex(
+            index: ref _selectedButtonIndex, 
+            itemCount: _buttons.Count, 
+            previousKey: Keys.Up, 
+            nextKey: Keys.Down, 
+            isHorizontal: false, 
+            wasPreviouslyPrevious: ref _wasPreviouslyUp, 
+            wasPreviouslyNext: ref _wasPreviouslyDown
+        );
     }
-
-    /// <summary>
-    /// Gets the current state of keyboard input, determining if the user is pressing up or down keys.
-    /// </summary>
-    /// <returns>A tuple containing two booleans: the first indicates if the down key is pressed, and the second indicates if the up key is pressed.</returns>
-    private (bool, bool) GetKeyboardInputState()
-    {
-        KeyboardState keyboardState = Keyboard.GetState();
-        bool isTabDown = keyboardState.IsKeyDown(Keys.Tab);
-        bool isLeftShiftDown = keyboardState.IsKeyDown(Keys.LeftShift);
-        bool isKeyboardDown = (isTabDown && !isLeftShiftDown) || keyboardState.IsKeyDown(Keys.Down);
-        bool isKeyboardUp = (isTabDown && isLeftShiftDown) || keyboardState.IsKeyDown(Keys.Up);
-        return (isKeyboardDown, isKeyboardUp);
-    }
-
-    /// <summary>
-    /// Gets the current state of gamepad input, determining if the user is pressing up or down on the D-pad or left thumbstick.
-    /// </summary>
-    /// <returns>A tuple containing two booleans: the first indicates if the down button is pressed, and the second indicates if the up button is pressed.</returns>
-    private (bool, bool) GetGamePadInputState()
-    {
-        GamePadState currentGamePadState = GamePad.GetState(PlayerIndex.One);
-        Vector2 thumbStickDirection = currentGamePadState.ThumbSticks.Left;
-        bool isGamePadDown = currentGamePadState.IsButtonDown(Buttons.DPadDown) || (thumbStickDirection.Y < 0);
-        bool isGamePadUp = currentGamePadState.IsButtonDown(Buttons.DPadUp) || (thumbStickDirection.Y > 0);
-        return (isGamePadDown, isGamePadUp);
-    }
+    
+    #endregion
 }

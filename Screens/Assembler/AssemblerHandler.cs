@@ -1,28 +1,54 @@
-using Microsoft.Xna.Framework;
+using _2D_Satisfactory.Components;
+using _2D_Satisfactory.Data;
 using _2D_Satisfactory.Screens.MainGame;
-using System.Collections.Generic;
+using _2D_Satisfactory.Types;
+using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens.AssemblerClasses;
 
 public class AssemblerHandler : GameComponent
 {
-    // Resolved on every use: GameData.Buildings is empty until a game is started and is replaced on every new/loaded game.
-    private Func<MachineBuilding> _getMachine;
-    private List<Recipe> _recipes;
+    #region Private Fields
 
+    // Resolved on every use: GameData.Buildings is empty until a game is started and is replaced on every new/loaded game.
+    private readonly Func<MachineBuilding> _getMachine;
+    private readonly List<Recipe> _recipes;
+
+    #endregion
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the AssemblerHandler class with the specified game and a way to get the assembler the player is interacting with.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
+    /// <param name="getMachine">Gets the machine the player is currently interacting with, or null if there is none.</param>
     public AssemblerHandler(Game game, Func<MachineBuilding> getMachine) : base(game)
     {
         _getMachine = getMachine;
-        _recipes = Data.GetRecipesForMachine("assembler");
+        _recipes = Recipes.GetForMachine("assembler");
     }
 
+    #endregion
+
+    #region Public Methods
+
+    /// <summary>
+    /// Sets the recipe of the current machine to the recipe at the specified index.
+    /// </summary>
+    /// <param name="recipeIndex">The index of the recipe in the list of assembler recipes.</param>
     public void SetSelectedRecipe(int recipeIndex)
     {
         MachineBuilding machine = _getMachine();
         if (machine != null) machine.RecipeId = _recipes[recipeIndex].Id;
     }
 
+    /// <summary>
+    /// Gets the index of the current machine's recipe in the list of assembler recipes.
+    /// </summary>
+    /// <returns>The index of the selected recipe, or -1 if there is no current machine.</returns>
     public int GetSelectedRecipeIndex()
     {
         MachineBuilding machine = _getMachine();
@@ -30,6 +56,10 @@ public class AssemblerHandler : GameComponent
         return _recipes.FindIndex(r => r.Id == machine.Recipe.Id);
     }
 
+    /// <summary>
+    /// Gets the crafting information of the current machine.
+    /// </summary>
+    /// <returns>The plural name of the machine's recipe, its input items, its output items, and its progress. Empty values are returned if there is no current machine.</returns>
     public (string pluralRecipeName, List<Recipe.Item> inputItems, List<Recipe.Item> outputItems, float progress) GetCraftingInfo()
     {
         MachineBuilding machine = _getMachine();
@@ -37,6 +67,13 @@ public class AssemblerHandler : GameComponent
         return (machine.Recipe.Plural, machine.Input, machine.Output, machine.Progress);
     }
 
+    /// <summary>
+    /// Moves items between the player's inventory and the current machine.
+    /// </summary>
+    /// <param name="itemId">The id of the item to move.</param>
+    /// <param name="toMachine">Indicates whether to move the items to the machine (true) or to the player's inventory (false).</param>
+    /// <param name="howMany">How many items to move, either "all" or "one".</param>
+    /// <exception cref="InvalidOperationException">Thrown if there is no current machine, or if the player does not have the item when moving it to the machine.</exception>
     public void MoveItems(string itemId, bool toMachine, string howMany)
     {
         MachineBuilding machine = _getMachine();
@@ -68,8 +105,5 @@ public class AssemblerHandler : GameComponent
         }
     }
 
-    public override void Update(GameTime gameTime)
-    {
-        _getMachine()?.UpdateProgress((float)gameTime.ElapsedGameTime.TotalSeconds);
-    }
+    #endregion
 }

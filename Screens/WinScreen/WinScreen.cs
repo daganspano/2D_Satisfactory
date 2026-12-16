@@ -5,11 +5,23 @@ using System.Collections.Generic;
 
 namespace _2D_Satisfactory.Screens.WinScreenClasses;
 
+/// <summary>
+/// Delegate for setting the visibility of a component.
+/// </summary>
+/// <param name="visible">Indicates whether the component should be visible.</param>
 public delegate void SetVisibilityDelegate(bool visible);
 
 public class WinScreen : Screen
 {
-    public WinScreen(Game game, Action onRestart, ExitGameDelegate onExit) : base(ScreenState.Inactive)
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the WinScreen class, setting up the progress bar, the win display with its buttons, and the handler that controls their visibility.
+    /// </summary>
+    /// <param name="game">The game instance.</param>
+    /// <param name="onRestart">Called when the player chooses to restart the game.</param>
+    /// <param name="onExit">Called when the player chooses to exit to the menu or to the desktop.</param>
+    public WinScreen(Game game, Action onRestart, ExitGameDelegate onExit)
     {
         // Progress Bar and Win Display
         WinProgressBar winProgressBar = new WinProgressBar(game){ Visible = true};
@@ -43,4 +55,6 @@ public class WinScreen : Screen
         Components.Add(buttonGroup);
         Components.Add(winHandler);
     }
+
+    #endregion
 }

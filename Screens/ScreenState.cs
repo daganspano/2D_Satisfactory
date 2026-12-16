@@ -7,5 +7,6 @@ public enum ScreenState
 {
     Active,
     Paused,
+    NoInput,
     Inactive
 }

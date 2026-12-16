@@ -1,3 +1,5 @@
+using _2D_Satisfactory.Data;
+using _2D_Satisfactory.Types;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
@@ -11,23 +13,24 @@ public enum RecipeInteraction
     Hover,
     Select
 }
+
 #endregion
 
 public class RecipeItem
 {
     #region Private Fields
 
-    private Game _game;
-    private Recipe _recipe;
+    private readonly Game _game;
+    private readonly Recipe _recipe;
     
     private Texture2D _pixel;
-    private Rectangle _backgroundBounds;
+    private readonly Rectangle _backgroundBounds;
     private RecipeInteraction _interactionType;
-    private Dictionary<RecipeInteraction, Color> _interactionColors;
+    private readonly Dictionary<RecipeInteraction, Color> _interactionColors;
 
     private Texture2D _iconTexture;
     private Rectangle _iconSourceRectangle;
-    private Vector2 _iconPosition;
+    private readonly Vector2 _iconPosition;
 
     private SpriteFont _font;
     private float _fontScale;
@@ -37,6 +40,9 @@ public class RecipeItem
 
     #region Public Properties
 
+    /// <summary>
+    /// Gets the hitbox of the recipe item, which is used for mouse interaction.
+    /// </summary>
     public Rectangle Hitbox => _backgroundBounds;
 
     #endregion
@@ -116,7 +122,7 @@ public class RecipeItem
     private void LoadIcon()
     {
         _iconTexture = _game.Content.Load<Texture2D>("items_atlas");
-        var iconIndex = Data.GetRecipeImageIndex(_recipe);
+        var iconIndex = Recipes.GetImageIndex(_recipe);
         _iconSourceRectangle = new Rectangle(iconIndex * 32, 0, 32, 32);
     }
 

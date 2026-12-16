@@ -1,8 +1,9 @@
+using _2D_Satisfactory.Components;
+using _2D_Satisfactory.Screens.MainGame;
+using _2D_Satisfactory.Types;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using _2D_Satisfactory.Components.CharacterClasses;
-using _2D_Satisfactory.Screens.MainGame;
-using Microsoft.Xna.Framework;
 
 namespace _2D_Satisfactory.Screens.Title;
 
@@ -48,6 +49,7 @@ public class TitleCharacter : Character
         IsMoving = true;
         WasMoving = true;
         Speed = random.Next(50, 201);
+        Scale = 2f;
     }
 
     #endregion
@@ -68,7 +70,7 @@ public class TitleCharacter : Character
 
     #endregion
 
-    #region Override Methods
+    #region DrawableGameComponent Methods
 
     /// <summary>
     /// Updates the character's movement and direction based on elapsed game time, including changing direction at intervals and bouncing off screen edges.
@@ -116,8 +118,8 @@ public class TitleCharacter : Character
         if (collisions.Contains("y")) _direction.Y = -_direction.Y;
 
         Position += _direction * Speed * (float)gameTime.ElapsedGameTime.TotalSeconds;
-        if (Math.Abs(_direction.X) < Math.Abs(_direction.Y)) DirectionFrame = _direction.Y > 0 ? DirectionFrame.Down : DirectionFrame.Up;
-        else DirectionFrame = _direction.X > 0 ? DirectionFrame.Right : DirectionFrame.Left;
+        if (Math.Abs(_direction.X) < Math.Abs(_direction.Y)) Direction = _direction.Y > 0 ? CharacterDirectionFrame.Down : CharacterDirectionFrame.Up;
+        else Direction = _direction.X > 0 ? CharacterDirectionFrame.Right : CharacterDirectionFrame.Left;
     }
 
     #endregion

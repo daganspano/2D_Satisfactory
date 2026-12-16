@@ -14,9 +14,11 @@
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sound/AutomatedDawn.mp3</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sound/ConveyorDawnHorizon.mp3</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sound/grassFootSteps.wav</File>
+    <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/assembler_atlas.png</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/background_atlas.png</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/button_atlas.png</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/construction_workers.png</File>
+    <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/crafting_bench_atlas.png</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/items_atlas.png</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/particle.png</File>
     <File>C:/Users/ds032/source/repos/2D_Satisfactory/Content/Sprites/title_banner.png</File>
@@ -32,9 +34,11 @@
     <File>AutomatedDawn.mp3</File>
     <File>ConveyorDawnHorizon.mp3</File>
     <File>grassFootSteps.wav</File>
+    <File>assembler_atlas.png</File>
     <File>background_atlas.png</File>
     <File>button_atlas.png</File>
     <File>construction_workers.png</File>
+    <File>crafting_bench_atlas.png</File>
     <File>items_atlas.png</File>
     <File>particle.png</File>
     <File>title_banner.png</File>
