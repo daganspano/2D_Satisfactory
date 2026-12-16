@@ -4,10 +4,12 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 
 ## Instructions
 
+The game runs in borderless full screen at your display's resolution. While in a game, the controls you can currently use are listed in the bottom left of the screen. The list changes with the screen you are on and the input device you last used (mouse, keyboard, or gamepad).
+
 ### Exiting
 
 - Title Screen: click the "Exit" `Button`.
-- Main Game: press "Esc" on the keyboard or "Start" on the gamepad, then click the "Exit to Desktop" `Button`.
+- Main Game: press `Esc` on the keyboard or `Start` on the gamepad, then click the "Exit to Desktop" `Button`.
 
 ### Title Screen
 
@@ -18,26 +20,59 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 
 ### Game Screen
 
-- Move the `GameCharacter` with WASD or the arrow keys on the keyboard, or use the left joystick on the gamepad.
-- Stand on the iron ore deposit and hold "E" on keyboard or "X" on the gamepad to collect iron ore.
-- Stand in the crafting bench interaction hitbox (blue) and press `E` (keyboard) or `X` (gamepad) to open the crafting menu.
-- Stand in the assembler interaction hitbox (blue) and press `E` (keyboard) or `X` (gamepad) to open the assembler menu.
+- Stand on the iron ore deposit and hold the interact button to collect iron ore.
+- Stand next to the crafting bench or the assembler and press the interact button to open its menu. The area around a machine is highlighted when you are in range.
 - Craft 50 Smart Plates to win. The progress bar at the top of the screen shows your progress.
-- Press "Esc" on the keyboard or "Start" on the gamepad to open and close the pause menu.
+- The game keeps running while the inventory or a machine menu is open. Only the pause menu pauses it.
+
+| Action                              | Mouse                  | Keyboard           | Gamepad                      |
+| ----------------------------------- | ---------------------- | ------------------ | ---------------------------- |
+| Move                                |                        | WASD or Arrow Keys | Left Stick                   |
+| Zoom in / out                       | Scroll Wheel Up / Down |                    | Right Trigger / Left Trigger |
+| Mine iron ore                       |                        | E (Hold)           | X (Hold)                     |
+| Open a machine menu                 |                        | E                  | X                            |
+| Open the inventory                  |                        | Tab                | Back/View                    |
+| Open the pause menu                 |                        | Esc                | Start                        |
+| Pause / resume the music            |                        | F10                |                              |
+| Add Smart Plates (testing shortcut) |                        | Y (Hold)           |                              |
+
+### Inventory Screen
+
+- Shows every item in the player's inventory and how many of each there are.
+- Keep an item selected for half a second to see its name.
+
+| Action         | Mouse         | Keyboard           | Gamepad                                        |
+| -------------- | ------------- | ------------------ | ---------------------------------------------- |
+| Select an item | Hovering Over | Left / Right Arrow | D-Pad Left / Right or Right Stick Left / Right |
+| Close          |               | Tab or Esc         | Back/View or Start                             |
 
 ### Crafting Screen
 
-- Left Click a recipe in the list on the left to select it.
-- Left Click the button (mouse), press `Space` (keyboard), or press `X` (gamepad) to toggle starting and stopping crafting (will not work if there aren't enough ingredients in the players inventory).
-- Press `Esc` on the keyboard or `Start` on the gamepad to close.
+- The crafting bench's recipes are listed on the left and the selected recipe is shown in the center.
+- Crafting will not start if there aren't enough ingredients in the players inventory.
+- The panel on the right shows the "Relevant Items" (the items in the players inventory used by the selected recipe) and "All Items" (the whole inventory). Hover over an item for half a second to see its name.
+
+| Action                | Mouse                         | Keyboard                        | Gamepad                                 |
+| --------------------- | ----------------------------- | ------------------------------- | --------------------------------------- |
+| Change recipe         | Left Click a recipe           | W / S or Left-Shift + Tab / Tab | D-Pad Up / Down or Left Stick Up / Down |
+| Start / stop crafting | Left Click the "CRAFT" button | Space                           | A                                       |
+| Close                 |                               | Esc                             | Start                                   |
 
 ### Assembler Screen
 
-- Left Click a recipe in the list on the left to select it (any items in the assembler are returned to the players inventory).
-- Under "Relevant Items" on the right, Left Click an item to move all of it into the assembler, or Right Click to move one.
-- In the center display, Left Click a result to take all of it, or Right Click to take one.
-- The assembler crafts automatically while it has enough ingredients, even while the menu is closed.
-- Press `Esc` on the keyboard or `Start` on the gamepad to close.
+- The layout is the same as the crafting screen, without the "CRAFT" button.
+- Selecting a different recipe returns any items in the assembler to the players inventory.
+- The assembler crafts automatically while it has enough ingredients, even while the menu is closed. Its sprite is animated while it is crafting.
+
+| Action                                     | Mouse                  | Keyboard                        | Gamepad                                        |
+| ------------------------------------------ | ---------------------- | ------------------------------- | ---------------------------------------------- |
+| Change recipe                              | Left Click a recipe    | W / S or Left-Shift + Tab / Tab | D-Pad Up / Down or Left Stick Up / Down        |
+| Select a relevant item                     | Hovering Over          | Left / Right Arrow              | D-Pad Left / Right or Right Stick Left / Right |
+| Move all of the item into the assembler    | Left Click the item    | Enter                           | Y                                              |
+| Move one of the item into the assembler    | Right Click the item   | Space                           | RB                                             |
+| Take all of the results from the assembler | Left Click the result  | Backspace                       | B                                              |
+| Take one result from the assembler         | Right Click the result |                                 |                                                |
+| Close                                      |                        | Esc                             | Start                                          |
 
 ### Win Screen
 
@@ -49,7 +84,7 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 
 ### Pause Menu
 
-- Click the "Resume" `Button` to close the pause menu and continue playing.
+- Click the "Resume" `Button`, or press `Esc` on the keyboard or `Start` on the gamepad, to close the pause menu and continue playing.
 - Click the "Exit to Menu" `Button` to return to the title screen.
 - Click the "Exit to Desktop" `Button` to exit the game.
 
@@ -59,11 +94,159 @@ As Satisfactory is a 3D rendition of Factorio, it has some differing game mechan
 - Hover state: the button is selected.
 - Pressed state: the button is clicked.
 
-| Action     | Mouse         | Keyboard         | Gamepad                       |
-| ---------- | ------------- | ---------------- | ----------------------------- |
-| Cycle up   | Hovering Over | Tab              | Left Stick Up or D-Pad Up     |
-| Cycle down | Hovering Over | Left-Shift + Tab | Left Stick Down or D-Pad Down |
-| Click      | Left Click    | Enter            | A                             |
+| Action     | Mouse         | Keyboard                     | Gamepad                       |
+| ---------- | ------------- | ---------------------------- | ----------------------------- |
+| Cycle up   | Hovering Over | Up Arrow or Left-Shift + Tab | Left Stick Up or D-Pad Up     |
+| Cycle down | Hovering Over | Down Arrow or Tab            | Left Stick Down or D-Pad Down |
+| Click      | Left Click    | Enter                        | A                             |
+
+---
+
+## 1.0.0 (Final Project)
+
+### Assets Added / Removed
+
+#### Sprites
+
+- `assembler_atlas.png` (Added): The assembler, as 64x80 frames. One idle frame and the frames of its crafting animation.
+- `crafting_bench_atlas.png` (Added): The crafting bench in each of its four orientations.
+
+### Classes Modified / Added / Removed
+
+During this project, `Data.cs` was split into the `Data` and `Types` folders, and a clean-up pass was made over most of the code.
+
+- General clean-up (Most files): `using` statements are sorted, constants are at the top of each class, private fields are `readonly` where possible, each class is split into regions, and missing comments were added. `CleanUp.md` tracks what is left. Files that only had this clean-up are not listed below.
+- `Data.cs` (Removed): Split into `Data/Items.cs`, `Data/Machines.cs`, `Data/Recipes.cs`, and the classes in `Types`.
+- `FactoryGame.cs` (Modified):
+  - The game is now borderless full screen at the display's resolution (Previously a 1280x720 window).
+  - Now gives `ScreenManager` a callback for toggling the music.
+- `FileManager.cs` (Modified): `SaveData` has been moved to `Types/SaveData.cs`.
+- `MusicPlayer.cs` (Modified):
+  - Added `ToggleMusic`, which pauses and resumes the music. It no longer reads the keyboard itself.
+  - The music is now loaded in `Initialize` instead of the constructor.
+  - `SongState` has been moved to `Types/Enums.cs` and `setMusicPlayerStateDelegate` has been removed.
+
+#### Data
+
+- `Items.cs` (Added): Holds the item definitions and `Get` methods to look them up (Previously in `Data.cs`).
+- `Machines.cs` (Added): Holds the machine definitions and `Get` methods to look them up (Previously in `Data.cs`).
+- `Recipes.cs` (Added): Holds the recipe definitions and the `Get`, `GetForMachine`, `GetForItemAsInput`, `GetForItemAsOutput`, and `GetImageIndex` methods (Previously in `Data.cs`).
+
+#### Types
+
+- `Building.cs` (Added): Moved from `Data.cs`. `Orientation` is now a `BuildingDirectionFrame` instead of text.
+- `Enums.cs` (Added): Holds `SongState`, `PlayerInteraction`, `AnimationFrame`, `CharacterDirectionFrame` (Previously `DirectionFrame`), `BuildingDirectionFrame`, and `ScreenManagerState`.
+- `Item.cs` (Added): Moved from `Data.cs`. Added a constructor that creates an item from its ID and quantities.
+- `Machine.cs` (Added): Moved from `Data.cs`.
+- `Recipe.cs` (Added): Moved from `Data.cs`.
+- `SaveData.cs` (Added): Moved from `FileManager.cs`. Now also saves the `Zoom`.
+
+#### Components
+
+- `Background.cs` (Modified):
+  - `Bounds` and `Color` are now settable properties (Previously `SetBounds` and `SetColor`).
+  - Added a `doesTransform` option to draw the background in the game world instead of on the screen.
+- `ButtonClasses/ButtonGroup.cs` (Modified): Keyboard and gamepad navigation now uses `MenuNavigation`.
+- `Character.cs` (Modified):
+  - Has been moved (Previously `CharacterClasses/Character.cs`).
+  - Added `Scale`. The character is drawn scaled around its center.
+  - Added `CharacterIndex` to get or set the character from the atlas.
+- `CharacterClasses/FrameEnums.cs` (Removed): The enums have been moved to `Types/Enums.cs`.
+- `DrawableItem.cs` (Modified):
+  - Added a tooltip with the item's name, shown above the item after it has been hovered for half a second.
+  - `Update` has been renamed to `UpdateState`. `Update` now times the tooltip.
+  - Removed the visibility flag. Parents now only create the items they show.
+- `ItemsDisplay.cs` (Added): A labeled grid of `DrawableItem`s. Shows the player's inventory by default. Items can be selected with the mouse, keyboard, or gamepad. Child classes can override `GetItems`, `HandleItemLeftClick`, and `HandleItemRightClick`.
+- `MachineBuilding.cs` (Added): Moved from `Data.cs`. Added `IsProcessing`, which is true while the machine has enough ingredients to craft.
+- `MenuNavigation.cs` (Added): Shared keyboard and gamepad navigation for vertical and horizontal lists, with wrap-around (`TryMoveIndex`).
+- `Tilemap.cs` (Modified):
+  - The map on the title screen is now drawn at twice the size.
+  - Tiles are now drawn with point sampling so they stay sharp when zoomed.
+  - `Update` now uses `CanMineIronOre` instead of repeating its loop.
+- `Machines/DrawableBuilding.cs` (Added): An abstract base class for buildings in the game world. Loads the building's atlas, sets its hit box and interaction bounds, highlights the interaction bounds while the player is in range, and sets `GameData.InteractingBuilding` and `GameData.PlayerInteraction`.
+- `Machines/Assembler.cs` (Modified): Is now a `DrawableBuilding` drawn from `assembler_atlas.png` (Previously colored hitboxes). It is animated while its machine is processing.
+- `Machines/CraftingBench.cs` (Modified): Is now a `DrawableBuilding` drawn from `crafting_bench_atlas.png` (Previously colored hitboxes), using the sprite for its orientation.
+- `Machines/PopUpDisplay/CraftDisplay.cs` (Modified):
+  - Ingredients and results now show a hover state and tooltip.
+  - Pressing `Backspace` (keyboard) or `B` (gamepad) takes all of the results.
+  - Removed the unused `UpdateDisplayInfoDelegate`.
+- `Machines/PopUpDisplay/InventoryDisplay/CraftInventoryDisplay.cs` (Modified): Now shows an "All Items" `ItemsDisplay` below `RelevantItems`.
+- `Machines/PopUpDisplay/InventoryDisplay/RelevantItems.cs` (Modified): Is now an `ItemsDisplay`, which adds keyboard and gamepad controls for selecting and moving items.
+- `Machines/PopUpDisplay/RecipeSelector/RecipeSelector.cs` (Modified): Recipes can now be changed with the keyboard and gamepad through `MenuNavigation`.
+
+#### Screens
+
+- `InputHandler.cs` (Added):
+  - Has been moved (Previously `MainGame/InputHandler.cs`) and is now owned by `ScreenManager`.
+  - Now handles the basic inputs for every screen: `Esc` / `Start`, `Tab` / `Back`, and `F10`.
+  - Added zooming with the scroll wheel and gamepad triggers.
+  - Tracks the input device last used in `GameData.CurrentControlType`.
+  - Movement, interaction, and zoom only run while no menu is open.
+- `Inventory/InventoryScreen.cs` (Added): Represents the inventory screen. Shows the player's inventory in an `ItemsDisplay`.
+- `Assembler/AssemblerHandler.cs` (Modified): Removed `Update`. `ProcessHandler` already updates every machine.
+- `Crafting/CraftButton.cs` (Modified):
+  - The gamepad button is now `A` (Previously `X`).
+  - The button's texture is now created once instead of every frame.
+- `Crafting/CraftHandler.cs` (Modified): Now syncs the displayed item quantities with the player's inventory every update (Bugfix).
+- `MainGame/ControlsDisplay.cs` (Modified):
+  - Controls are now a list in the bottom left, each with a background and the input highlighted in orange.
+  - The list now changes with the open screen and the input device last used.
+  - Added the zoom, inventory, pause, and machine menu controls.
+- `MainGame/GameData.cs` (Modified):
+  - Added `Zoom` (1x to 3x, 2x by default), which is saved and loaded. `TransformMatrix` now scales the world around the player.
+  - Added `CurrentControlType` and the `ControlType` enum.
+  - `PlayerInteraction` is now a `PlayerInteraction` enum instead of text.
+  - `NewGame` now calls `SaveGame`.
+- `MainGame/GameScreen.cs` (Modified):
+  - No longer contains the `InputHandler` or `InventoryDisplay`.
+  - Now exposes its `MiningParticles` for the `InputHandler`.
+  - Now draws assemblers last so they are drawn over the player.
+- `MainGame/InputHandler.cs` (Removed): Moved to `Screens/InputHandler.cs`.
+- `MainGame/InventoryDisplay.cs` (Removed): Replaced by `Inventory/InventoryScreen.cs`.
+- `MainGame/Player.cs` (Modified): The player is now scaled by `GameData.Zoom`.
+- `Screen.cs` (Modified): Screens no longer have their own `ScreenState`.
+- `ScreenManager.cs` (Modified):
+  - Now has a single `State` (`ScreenManagerState`) that decides the screens that are updated and drawn.
+  - Now owns the `InputHandler`, and has `HandleEscPressed` and `HandleTabPressed` to pause, open the inventory, and close menus.
+  - Now has an `InventoryScreen`.
+  - The game screen now keeps updating while the inventory or a machine menu is open.
+- `ScreenState.cs` (Modified): Added `NoInput`. The enum is no longer used now that `ScreenManager` has its own state.
+- `Title/TitleCharacter.cs` (Modified): Characters are now drawn at twice the size.
+
+#### Particle Classes
+
+- `ParticleSystem.cs` (Modified): Now draws with `GameData.TransformMatrix` so particles follow the zoom.
+
+### UI Modifications
+
+#### General
+
+- The game is now borderless full screen at the display's resolution.
+- Pressing `F10` now pauses and resumes the music (Previously stopped it).
+
+#### Title Screen
+
+- The map and the characters are now drawn at twice the size.
+
+#### Game Screen
+
+- The world can now be zoomed from 1x to 3x with the scroll wheel or the gamepad triggers.
+- The crafting bench and assembler now have sprites instead of colored hitboxes. The area around a machine is highlighted while the player is in range.
+- The assembler is animated while it is crafting.
+- The controls are now a list in the bottom left that changes with the open screen and the input device last used.
+- The inventory list in the top left has been removed. Use the inventory screen instead.
+- The game no longer pauses while a machine menu is open.
+
+#### Inventory Screen
+
+- There is now an inventory screen showing every item in the player's inventory. Pressing `Tab` (keyboard) or `Back/View` (gamepad) opens and closes it.
+
+#### Crafting Screen and Assembler Screen
+
+- The panel on the right now also has an "All Items" display below "Relevant Items".
+- Hovering over an item for half a second now shows its name.
+- Recipes can now be changed, and relevant items selected and moved, with the keyboard and gamepad.
+- On the crafting screen, the gamepad button to craft is now `A`.
 
 ---
 
