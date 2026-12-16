@@ -123,7 +123,7 @@ public class CraftDisplay : DrawableGameComponent
 
         if (itemsChanged) SetItems();
 
-        UpdateItems();
+        UpdateItems(gameTime);
     }
 
     /// <summary>
@@ -201,6 +201,7 @@ public class CraftDisplay : DrawableGameComponent
                 Game,
                 location,
                 ingredientSize,
+                itemPlural: Items.Get(_inputItems[i].Id).Plural,
                 iconIndex: Items.Get(_inputItems[i].Id).IconIndex,
                 numberOfItem: _inputItems[i].QuantityAvailable,
                 numberRequired: _inputItems[i].QuantityRequired
@@ -227,6 +228,7 @@ public class CraftDisplay : DrawableGameComponent
                 Game,
                 location,
                 resultSize,
+                itemPlural: Items.Get(_outputItems[i].Id).Plural,
                 iconIndex: Items.Get(_outputItems[i].Id).IconIndex,
                 numberOfItem: _outputItems[i].QuantityAvailable,
                 numberRequired: null
@@ -242,22 +244,25 @@ public class CraftDisplay : DrawableGameComponent
     /// <summary>
     /// Updates the ingredient and result item components with their current quantities. This method also handles the mouse, keyboard, and gamepad input used to move output items out of the machine.
     /// </summary>
-    private void UpdateItems()
+    private void UpdateItems(GameTime gameTime)
     {
+        MouseState mouseState = Mouse.GetState();
+        MouseState previousMouseState = _previousMouseState;
+        _previousMouseState = mouseState;
+        int ingredientSize = 40;
+        int resultSize = 60;
+
         for (int i = 0; i < _ingredientComponents.Count; i++)
         {
-            _ingredientComponents[i].Update(
-                isHovered: false,
+            _ingredientComponents[i].UpdateState(
+                isHovered: new Rectangle(_ingredientLocations[i], new Point(ingredientSize)).Contains(mouseState.Position),
                 _ingredientLocations[i],
                 numberOfItem: _inputItems[i].QuantityAvailable,
                 numberRequired: _inputItems[i].QuantityRequired
             );
-        }
 
-        MouseState mouseState = Mouse.GetState();
-        MouseState previousMouseState = _previousMouseState;
-        _previousMouseState = mouseState;
-        int resultSize = 60;
+            _ingredientComponents[i].Update(gameTime);
+        }
 
         for (int i = 0; i < _resultComponents.Count; i++)
         {
@@ -279,12 +284,14 @@ public class CraftDisplay : DrawableGameComponent
             )
                 _moveItems(_outputItems[i].Id, toMachine: false, howMany: "all");
         
-            _resultComponents[i].Update(
+            _resultComponents[i].UpdateState(
                 isHovered: isHovered,
                 _resultLocations[i],
                 numberOfItem: _outputItems[i].QuantityRequired,
                 numberRequired: _outputItems[i].QuantityAvailable
             );
+
+            _resultComponents[i].Update(gameTime);
         }
     }
 

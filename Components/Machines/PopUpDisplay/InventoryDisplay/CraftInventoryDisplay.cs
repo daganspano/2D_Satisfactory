@@ -44,6 +44,7 @@ public class CraftInventoryDisplay : DrawableGameComponent
                 game, 
                 position: new Vector2(bounds.X + padding, bounds.Y + padding),
                 width: bounds.Width - 2 * padding, 
+                allowKeyboardAndGamepadInteraction: false,
                 labelText: "All Items"
             )
         };

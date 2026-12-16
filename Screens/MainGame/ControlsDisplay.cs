@@ -72,7 +72,10 @@ public class ControlsDisplay : DrawableGameComponent
         AddTabText(controlType);
 
         if (_getScreenState() == ScreenManagerState.Idle) 
+        {
             _controlTexts["Move: "] = controlType == ControlType.Gamepad ? "Left Stick" : "WASD";
+            _controlTexts["Zoom: "] = controlType == ControlType.Gamepad ? "Triggers" : "Scroll Wheel";
+        }
 
         AddInteractionText(controlType);
 
@@ -164,7 +167,7 @@ public class ControlsDisplay : DrawableGameComponent
         switch (GameData.PlayerInteraction)
         {
             case PlayerInteraction.HandMineIronOre: 
-                _controlTexts[$"Mine: "] = value; 
+                _controlTexts[$"Mine: "] = $"{value} (Hold)"; 
                 break;
             case PlayerInteraction.OpenCraftingMenu: 
                 _controlTexts[$"Open Crafting Menu: "] = value; 

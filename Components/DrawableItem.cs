@@ -9,8 +9,9 @@ public class DrawableItem : DrawableGameComponent
 
     private static readonly Point IconSize = new Point(32);
     private const float IconScaleFactor = 0.8f; // Scale factor for the icon size relative to the background bounds
-    private static readonly Point NumberDisplayPadding = new Point(2);
-    private const float NumberDisplayTextScale = 0.5f;
+    private static readonly Point TextPadding = new Point(2);
+    private const float TextScale = 0.5f;
+    private const double TooltipDelayDuration = 0.5;
 
     #endregion
 
@@ -34,6 +35,13 @@ public class DrawableItem : DrawableGameComponent
     private string _numberDisplayText;
     private Vector2 _numberDisplayTextPosition;
 
+    // Tooltip properties
+    private bool _doDrawTooltip;
+    private double _tooltipDisplayTime;
+    private Background _tooltipBackground;
+    private string _tooltipText;
+    private Vector2 _tooltipTextPosition;
+
     #endregion
 
     #region Constructor
@@ -48,7 +56,7 @@ public class DrawableItem : DrawableGameComponent
     /// <param name="iconIndex">The index of the icon in the icon atlas.</param>
     /// <param name="numberOfItem">The number of items to display.</param>
     /// <param name="numberRequired">The number of items required.</param>
-    public DrawableItem(Game game, Point location, int size, int iconIndex, int numberOfItem, int? numberRequired): base(game)
+    public DrawableItem(Game game, Point location, int size, string itemPlural, int iconIndex, int numberOfItem, int? numberRequired): base(game)
     {
         Rectangle bounds = new Rectangle(location, new Point(size));
         _background = new Background(game, bounds, Color.LightGray);
@@ -58,6 +66,9 @@ public class DrawableItem : DrawableGameComponent
     
         _numberOfItem = numberOfItem;
         _numberRequired = numberRequired ?? -1;
+
+        _tooltipText = itemPlural;
+        _tooltipBackground = new Background(game, null, Color.Black * 0.8f);
     }
 
     #endregion
@@ -72,7 +83,7 @@ public class DrawableItem : DrawableGameComponent
     /// <param name="location">The location of the drawable item.</param>
     /// <param name="numberOfItem">The number of items to display.</param>
     /// <param name="numberRequired">The number of items required.</param>
-    public void Update(bool isHovered, Point location, int numberOfItem, int? numberRequired)
+    public void UpdateState(bool isHovered, Point location, int numberOfItem, int? numberRequired)
     {
         if (_isHovered != isHovered)
         {
@@ -86,6 +97,7 @@ public class DrawableItem : DrawableGameComponent
         _background.Bounds = new Rectangle(location, _background.Bounds.Size);
         _iconPosition = _background.Bounds.Center.ToVector2() - IconSize.ToVector2() * _iconScale * 0.5f;
         SetNumberDisplayProperties();
+        SetTooltipProperties();
     }
 
     #endregion
@@ -103,6 +115,7 @@ public class DrawableItem : DrawableGameComponent
         // Load font
         _font = Game.Content.Load<SpriteFont>("Orbitron-Regular");
 
+        // Set number display properties
         SetNumberDisplayProperties();
         _numberDisplayBackground.Initialize();
 
@@ -111,6 +124,29 @@ public class DrawableItem : DrawableGameComponent
 
         // Load the icon atlas texture.
         _iconAtlas = Game.Content.Load<Texture2D>("items_atlas");
+
+        // Set tooltip properties
+        SetTooltipProperties();
+        _tooltipBackground.Initialize();
+    }
+
+    public override void Update(GameTime gameTime)
+    {
+        if (_isHovered)
+        {
+            _tooltipDisplayTime += gameTime.ElapsedGameTime.TotalSeconds;
+            if (_tooltipDisplayTime >= TooltipDelayDuration)
+            {
+                _doDrawTooltip = true;
+                _tooltipBackground?.Initialize();
+            }
+            else _doDrawTooltip = false;
+        }
+        else
+        {
+            _tooltipDisplayTime = 0;
+            _doDrawTooltip = false;
+        }
     }
 
     /// <summary>
@@ -124,6 +160,8 @@ public class DrawableItem : DrawableGameComponent
         DrawIcon();
 
         DrawNumberDisplay(gameTime);
+
+        DrawTooltip(gameTime);
     }
 
     #endregion
@@ -155,13 +193,24 @@ public class DrawableItem : DrawableGameComponent
         _numberDisplayText = _numberOfItem.ToString();
         if (_numberRequired >= 0) _numberDisplayText += $"/{_numberRequired}";
         
-        Vector2 textSize = _font.MeasureString(_numberDisplayText) * NumberDisplayTextScale;
-        Point backgroundSize = textSize.ToPoint() + NumberDisplayPadding * 2;
+        Vector2 textSize = _font.MeasureString(_numberDisplayText) * TextScale;
+        Point backgroundSize = textSize.ToPoint() + TextPadding * 2;
         Point backgroundLocation = _background.Bounds.Location + _background.Bounds.Size - backgroundSize;
         Rectangle numberDisplayBounds = new Rectangle(backgroundLocation, backgroundSize);
         _numberDisplayBackground.Bounds = numberDisplayBounds;
 
-        _numberDisplayTextPosition = numberDisplayBounds.Location.ToVector2() + NumberDisplayPadding.ToVector2();
+        _numberDisplayTextPosition = numberDisplayBounds.Location.ToVector2() + TextPadding.ToVector2();
+    }
+
+    private void SetTooltipProperties()
+    {
+        Vector2 textSize = _font.MeasureString(_tooltipText) * TextScale;
+        Point backgroundSize = textSize.ToPoint() + TextPadding * 2;
+        Point backgroundLocation = _background.Bounds.Location - new Point(0, backgroundSize.Y);
+        Rectangle tooltipBounds = new Rectangle(backgroundLocation, backgroundSize);
+        _tooltipBackground.Bounds = tooltipBounds;
+
+        _tooltipTextPosition = tooltipBounds.Location.ToVector2() + TextPadding.ToVector2();
     }
 
     /// <summary>
@@ -186,9 +235,28 @@ public class DrawableItem : DrawableGameComponent
 
         _spriteBatch.Begin();
 
-        _spriteBatch.DrawString(_font, _numberDisplayText, _numberDisplayTextPosition, Color.White, rotation: 0f, origin: Vector2.Zero, scale: NumberDisplayTextScale, effects: SpriteEffects.None, layerDepth: 0f);
+        _spriteBatch.DrawString(_font, _numberDisplayText, _numberDisplayTextPosition, Color.White, rotation: 0f, origin: Vector2.Zero, scale: TextScale, effects: SpriteEffects.None, layerDepth: 0f);
 
         _spriteBatch.End();
+    }
+
+    /// <summary>
+    /// Draws the tooltip for the drawable item if it is set to be drawn. This method handles rendering the tooltip background and text on the screen, providing additional information about the drawable item when hovered over or interacted with.
+    /// </summary>
+    /// <param name="gameTime">The game time information.</param>
+    private void DrawTooltip(GameTime gameTime)
+    {
+        if (_doDrawTooltip)
+        // if (true)
+        {
+            _tooltipBackground.Draw(gameTime);
+
+            _spriteBatch.Begin();
+
+            _spriteBatch.DrawString(_font, _tooltipText, _tooltipTextPosition, Color.White, rotation: 0f, origin: Vector2.Zero, scale: TextScale, effects: SpriteEffects.None, layerDepth: 0f);
+
+            _spriteBatch.End();
+        }
     }
 
     #endregion

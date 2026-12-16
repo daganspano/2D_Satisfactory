@@ -40,6 +40,8 @@ public class ItemsDisplay : DrawableGameComponent
     private readonly int _itemsPerRow;
 
     // Input
+    private readonly bool _canInteractWithMouse;
+    private readonly bool _canInteractWithKeyboardAndGamepad;
     private int _hoveredItemIndex;
     private int _previousItemsCount;
     private MouseState _previousMouseState;
@@ -107,6 +109,8 @@ public class ItemsDisplay : DrawableGameComponent
         Game game, 
         Vector2 position, 
         int width,
+        bool allowMouseInteraction = true,
+        bool allowKeyboardAndGamepadInteraction = true,
         string? labelText = null
     ) : base(game)
     {
@@ -115,6 +119,8 @@ public class ItemsDisplay : DrawableGameComponent
         LabelScale = DefaultLabelScale;
         _items = new List<Item>();
         _itemComponents = new List<DrawableItem>();
+        _canInteractWithMouse = allowMouseInteraction;
+        _canInteractWithKeyboardAndGamepad = allowKeyboardAndGamepadInteraction;
 
         // Positioning
         _position = position;
@@ -148,7 +154,12 @@ public class ItemsDisplay : DrawableGameComponent
         List<Item> items = new List<Item>();
         foreach (KeyValuePair<string, int> item in GameData.PlayerInventory)
         {
-            items.Add(new Item(id: item.Key, quantityAvailable: item.Value));
+            if (_items.Any(i => i.Id == item.Key))
+            {
+                _items.First(i => i.Id == item.Key).QuantityAvailable = item.Value;
+                items.Add(_items.First(i => i.Id == item.Key));
+            }
+            else items.Add(new Item(id: item.Key, quantityAvailable: item.Value));
         }
         return items;
     }
@@ -204,7 +215,7 @@ public class ItemsDisplay : DrawableGameComponent
 
         HandleSelectionReset(mouseState);
 
-        for (int i = 0; i < _itemComponents.Count; i++) HandleItemUpdate(mouseState, i);
+        for (int i = 0; i < _itemComponents.Count; i++) HandleItemUpdate(gameTime, mouseState, i);
 
         _previousMouseState = mouseState;
     }
@@ -242,7 +253,6 @@ public class ItemsDisplay : DrawableGameComponent
             SetItems(items);
             return;
         }
-        _items = items;
     }
 
     /// <summary>
@@ -260,6 +270,7 @@ public class ItemsDisplay : DrawableGameComponent
                 Game,
                 location: GetItemLocation(i),
                 size: ItemSize,
+                itemPlural: _items[i].Plural,
                 iconIndex: _items[i].IconIndex,
                 numberOfItem: GameData.PlayerInventory.ContainsKey(_items[i].Id) ? GameData.PlayerInventory[_items[i].Id] : 0,
                 numberRequired: null
@@ -296,7 +307,7 @@ public class ItemsDisplay : DrawableGameComponent
         {
             if (_items.Count != _previousItemsCount) _hoveredItemIndex = 0;
             if (mouseState != _previousMouseState) _hoveredItemIndex = -1; 
-            else HandleNonMouseSelectionChange();
+            else if (_canInteractWithKeyboardAndGamepad) HandleNonMouseSelectionChange();
         }
         else _hoveredItemIndex = -1;
         
@@ -308,11 +319,11 @@ public class ItemsDisplay : DrawableGameComponent
     /// </summary>
     /// <param name="mouseState">The current state of the mouse.</param>
     /// <param name="index">The index of the item in the display.</param>
-    private void HandleItemUpdate(MouseState mouseState, int index)
+    private void HandleItemUpdate(GameTime gameTime, MouseState mouseState, int index)
     {
         Point itemLocation = GetItemLocation(index);
 
-        if (mouseState != _previousMouseState)
+        if (mouseState != _previousMouseState && _canInteractWithMouse)
         {
             HandleMouseSelectionChange(
                 mouseState,
@@ -321,12 +332,14 @@ public class ItemsDisplay : DrawableGameComponent
             );
         }
 
-        _itemComponents[index].Update(
+        _itemComponents[index].UpdateState(
             isHovered: index == _hoveredItemIndex,
             location: itemLocation,
             numberOfItem: GameData.PlayerInventory.ContainsKey(_items[index].Id) ? GameData.PlayerInventory[_items[index].Id] : 0,
             numberRequired: null
         );
+
+        _itemComponents[index].Update(gameTime);
     }
 
     /// <summary>
